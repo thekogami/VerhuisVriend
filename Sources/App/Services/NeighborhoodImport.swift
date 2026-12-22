@@ -275,7 +275,7 @@ struct NeighborhoodImporter {
 struct ImportNeighborhoodsCommand: AsyncCommand {
     struct Signature: CommandSignature {
         @Option(name: "year", help: "CBS reference year of the PDOK dataset (default 2024).")
-        var year: Double?
+        var year: Int?
 
         @Flag(name: "prune", help: "Delete districts that no longer exist in the dataset.")
         var prune: Bool
