@@ -25,7 +25,8 @@ extension APITests {
 
                 let me = try await app.send(.GET, "api/v1/users/me", token: session.token)
                 #expect(me.status == .ok)
-                #expect(try me.content.decode(UserResponse.self).id == session.user.id)
+                let result1 = try me.content.decode(UserResponse.self).id
+                #expect(result1 == session.user.id)
             }
         }
 
@@ -86,8 +87,10 @@ extension APITests {
         func logout() async throws {
             try await withApp { app in
                 let session = try await app.registerUser()
-                #expect(try await app.send(.POST, "api/v1/auth/logout", token: session.token).status == .noContent)
-                #expect(try await app.send(.GET, "api/v1/users/me", token: session.token).status == .unauthorized)
+                let result2 = try await app.send(.POST, "api/v1/auth/logout", token: session.token).status
+                #expect(result2 == .noContent)
+                let result3 = try await app.send(.GET, "api/v1/users/me", token: session.token).status
+                #expect(result3 == .unauthorized)
             }
         }
 
@@ -95,11 +98,13 @@ extension APITests {
         func expiredToken() async throws {
             try await withApp { app in
                 let session = try await app.registerUser()
-                let token = try #require(try await UserToken.query(on: app.db).first())
+                let tokenLookup = try await UserToken.query(on: app.db).first()
+                let token = try #require(tokenLookup)
                 token.expiresAt = Date().addingTimeInterval(-60)
                 try await token.save(on: app.db)
 
-                #expect(try await app.send(.GET, "api/v1/users/me", token: session.token).status == .unauthorized)
+                let result4 = try await app.send(.GET, "api/v1/users/me", token: session.token).status
+                #expect(result4 == .unauthorized)
             }
         }
 
@@ -107,9 +112,11 @@ extension APITests {
         func protectedEndpoints() async throws {
             try await withApp { app in
                 for path in ["api/v1/users/me", "api/v1/moves", "api/v1/notes", "api/v1/dashboard"] {
-                    #expect(try await app.send(.GET, path).status == .unauthorized, "\(path) must require auth")
+                    let result5 = try await app.send(.GET, path).status
+                    #expect(result5 == .unauthorized, "\(path) must require auth")
                 }
-                #expect(try await app.send(.GET, "api/v1/moves", token: "garbage").status == .unauthorized)
+                let result6 = try await app.send(.GET, "api/v1/moves", token: "garbage").status
+                #expect(result6 == .unauthorized)
             }
         }
 
@@ -125,8 +132,10 @@ extension APITests {
                                              body: Body(currentPassword: testPassword, newPassword: "NewPassword456"))
                 #expect(res.status == .noContent)
 
-                #expect(try await app.send(.GET, "api/v1/users/me", token: first.token).status == .ok)
-                #expect(try await app.send(.GET, "api/v1/users/me", token: second.token).status == .unauthorized)
+                let result7 = try await app.send(.GET, "api/v1/users/me", token: first.token).status
+                #expect(result7 == .ok)
+                let result8 = try await app.send(.GET, "api/v1/users/me", token: second.token).status
+                #expect(result8 == .unauthorized)
 
                 let relogin = try await app.send(.POST, "api/v1/auth/login", token: nil,
                                                  body: LoginBody(email: "pw@example.com", password: "NewPassword456"))
@@ -139,7 +148,8 @@ extension APITests {
             try await withApp { app in
                 let session = try await app.registerUser()
                 let move = MoveInput(title: "Move", moveDate: futureMoveDate(), fromLocation: "A", toLocation: "B")
-                #expect(try await app.send(.POST, "api/v1/moves", token: session.token, body: move).status == .created)
+                let result9 = try await app.send(.POST, "api/v1/moves", token: session.token, body: move).status
+                #expect(result9 == .created)
 
                 struct Body: Content { let password: String }
                 let wrong = try await app.send(.DELETE, "api/v1/users/me", token: session.token, body: Body(password: "nope"))
@@ -147,10 +157,14 @@ extension APITests {
 
                 let ok = try await app.send(.DELETE, "api/v1/users/me", token: session.token, body: Body(password: testPassword))
                 #expect(ok.status == .noContent)
-                #expect(try await User.query(on: app.db).count() == 0)
-                #expect(try await Move.query(on: app.db).count() == 0)
-                #expect(try await MoveTask.query(on: app.db).count() == 0)
-                #expect(try await UserToken.query(on: app.db).count() == 0)
+                let result10 = try await User.query(on: app.db).count()
+                #expect(result10 == 0)
+                let result11 = try await Move.query(on: app.db).count()
+                #expect(result11 == 0)
+                let result12 = try await MoveTask.query(on: app.db).count()
+                #expect(result12 == 0)
+                let result13 = try await UserToken.query(on: app.db).count()
+                #expect(result13 == 0)
             }
         }
 
@@ -162,9 +176,12 @@ extension APITests {
 
                 struct Body: Content { let isActive: Bool }
                 let userPath = "api/v1/admin/users/\(user.user.id)"
-                #expect(try await app.send(.PATCH, userPath, token: user.token, body: Body(isActive: false)).status == .forbidden)
-                #expect(try await app.send(.PATCH, userPath, token: adminToken, body: Body(isActive: false)).status == .ok)
-                #expect(try await app.send(.GET, "api/v1/users/me", token: user.token).status == .unauthorized)
+                let result14 = try await app.send(.PATCH, userPath, token: user.token, body: Body(isActive: false)).status
+                #expect(result14 == .forbidden)
+                let result15 = try await app.send(.PATCH, userPath, token: adminToken, body: Body(isActive: false)).status
+                #expect(result15 == .ok)
+                let result16 = try await app.send(.GET, "api/v1/users/me", token: user.token).status
+                #expect(result16 == .unauthorized)
             }
         }
     }

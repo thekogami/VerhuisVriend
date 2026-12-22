@@ -59,16 +59,19 @@ struct UnitTests {
         let start = Date()
 
         for _ in 0..<3 {
-            #expect(await limiter.check("ip", now: start).allowed)
+            let decision = await limiter.check("ip", now: start)
+            #expect(decision.allowed)
         }
         let blocked = await limiter.check("ip", now: start.addingTimeInterval(1))
         #expect(!blocked.allowed)
         #expect(blocked.retryAfter > 0)
 
         // Different clients have independent budgets.
-        #expect(await limiter.check("other-ip", now: start).allowed)
+        let otherClient = await limiter.check("other-ip", now: start)
+        #expect(otherClient.allowed)
         // A new window starts after 60 s.
-        #expect(await limiter.check("ip", now: start.addingTimeInterval(61)).allowed)
+        let nextWindow = await limiter.check("ip", now: start.addingTimeInterval(61))
+        #expect(nextWindow.allowed)
     }
 
     // MARK: Password policy

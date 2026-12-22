@@ -41,7 +41,8 @@ extension APITests {
                 let distances = results.compactMap(\.distanceKm)
                 #expect(distances == distances.sorted())
 
-                #expect(try await app.send(.GET, "api/v1/neighborhoods/nearby?lat=999&lon=5").status == .badRequest)
+                let result1 = try await app.send(.GET, "api/v1/neighborhoods/nearby?lat=999&lon=5").status
+                #expect(result1 == .badRequest)
             }
         }
 
@@ -55,43 +56,53 @@ extension APITests {
                                               averageRent: 650, universityDistance: 3, transportScore: 4,
                                               safetyRating: 4.1, amenities: ["Market", " market "], tags: ["multicultural"])
 
-                #expect(try await app.send(.POST, "api/v1/neighborhoods", token: nil, body: input).status == .unauthorized)
-                #expect(try await app.send(.POST, "api/v1/neighborhoods", token: user.token, body: input).status == .forbidden)
+                let result2 = try await app.send(.POST, "api/v1/neighborhoods", token: nil, body: input).status
+                #expect(result2 == .unauthorized)
+                let result3 = try await app.send(.POST, "api/v1/neighborhoods", token: user.token, body: input).status
+                #expect(result3 == .forbidden)
 
                 let created = try await app.send(.POST, "api/v1/neighborhoods", token: admin, body: input)
                 #expect(created.status == .created)
-                #expect(try created.content.decode(NeighborhoodResponse.self).amenities == ["Market"])
+                let result4 = try created.content.decode(NeighborhoodResponse.self).amenities
+                #expect(result4 == ["Market"])
 
                 // Same name in the same city violates the unique constraint → 409.
-                #expect(try await app.send(.POST, "api/v1/neighborhoods", token: admin, body: input).status == .conflict)
+                let result5 = try await app.send(.POST, "api/v1/neighborhoods", token: admin, body: input).status
+                #expect(result5 == .conflict)
 
                 var invalid = input
                 invalid.name = "Elsewhere"
                 invalid.latitude = 123
-                #expect(try await app.send(.POST, "api/v1/neighborhoods", token: admin, body: invalid).status == .badRequest)
+                let result6 = try await app.send(.POST, "api/v1/neighborhoods", token: admin, body: invalid).status
+                #expect(result6 == .badRequest)
             }
         }
 
         @Test("Company ratings are aggregated from reviews, one review per user")
         func reviewAggregation() async throws {
             try await withApp { app in
-                let company = try #require(try await Company.query(on: app.db).first())
+                let companyLookup = try await Company.query(on: app.db).first()
+                let company = try #require(companyLookup)
                 let companyID = try company.requireID()
                 let path = "api/v1/companies/\(companyID)/reviews/mine"
 
                 let alice = try await app.registerUser()
                 let bob = try await app.registerUser()
 
-                #expect(try await app.send(.PUT, path, token: alice.token, body: ReviewInput(rating: 5, comment: "Great")).status == .ok)
-                #expect(try await app.send(.PUT, path, token: bob.token, body: ReviewInput(rating: 3, comment: nil)).status == .ok)
+                let result7 = try await app.send(.PUT, path, token: alice.token, body: ReviewInput(rating: 5, comment: "Great")).status
+                #expect(result7 == .ok)
+                let result8 = try await app.send(.PUT, path, token: bob.token, body: ReviewInput(rating: 3, comment: nil)).status
+                #expect(result8 == .ok)
                 // Alice edits her review instead of adding a second one.
-                #expect(try await app.send(.PUT, path, token: alice.token, body: ReviewInput(rating: 4, comment: "Good")).status == .ok)
+                let result9 = try await app.send(.PUT, path, token: alice.token, body: ReviewInput(rating: 4, comment: "Good")).status
+                #expect(result9 == .ok)
 
                 var refreshed = try await app.send(.GET, "api/v1/companies/\(companyID)").content.decode(CompanyResponse.self)
                 #expect(refreshed.reviewCount == 2)
                 #expect(refreshed.averageRating == 3.5)
 
-                #expect(try await app.send(.DELETE, path, token: bob.token).status == .noContent)
+                let result10 = try await app.send(.DELETE, path, token: bob.token).status
+                #expect(result10 == .noContent)
                 refreshed = try await app.send(.GET, "api/v1/companies/\(companyID)").content.decode(CompanyResponse.self)
                 #expect(refreshed.reviewCount == 1)
                 #expect(refreshed.averageRating == 4)
@@ -101,7 +112,8 @@ extension APITests {
                 #expect(reviews.items.count == 1)
                 #expect(reviews.items.first?.isMine == true)
 
-                #expect(try await app.send(.PUT, path, token: alice.token, body: ReviewInput(rating: 9, comment: nil)).status == .badRequest)
+                let result11 = try await app.send(.PUT, path, token: alice.token, body: ReviewInput(rating: 9, comment: nil)).status
+                #expect(result11 == .badRequest)
             }
         }
 

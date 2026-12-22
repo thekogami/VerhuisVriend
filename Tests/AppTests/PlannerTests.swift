@@ -83,25 +83,32 @@ extension APITests {
                 let movePath = "api/v1/moves/\(move.move.id)"
                 let taskID = try #require(move.tasks.first?.id)
 
-                #expect(try await app.send(.GET, movePath, token: bob.token).status == .notFound)
-                #expect(try await app.send(.DELETE, movePath, token: bob.token).status == .notFound)
-                #expect(try await app.send(.PATCH, "\(movePath)/tasks/\(taskID)/completion", token: bob.token,
-                                           body: TaskCompletionInput(isCompleted: true)).status == .notFound)
-                #expect(try await app.send(.GET, "api/v1/moves", token: bob.token).content.decode([MoveResponse].self).isEmpty)
+                let result1 = try await app.send(.GET, movePath, token: bob.token).status
+                #expect(result1 == .notFound)
+                let result2 = try await app.send(.DELETE, movePath, token: bob.token).status
+                #expect(result2 == .notFound)
+                let result3 = try await app.send(.PATCH, "\(movePath)/tasks/\(taskID)/completion", token: bob.token, body: TaskCompletionInput(isCompleted: true)).status
+                #expect(result3 == .notFound)
+                let result4 = try await app.send(.GET, "api/v1/moves", token: bob.token).content.decode([MoveResponse].self)
+                #expect(result4.isEmpty)
 
                 // Bob cannot attach a note to Alice's move.
                 let note = NoteInput(title: "Sneaky", content: "x", moveID: move.move.id)
-                #expect(try await app.send(.POST, "api/v1/notes", token: bob.token, body: note).status == .unprocessableEntity)
+                let result5 = try await app.send(.POST, "api/v1/notes", token: bob.token, body: note).status
+                #expect(result5 == .unprocessableEntity)
 
                 // Alice's note is invisible to Bob.
                 let aliceNote = try await app.send(.POST, "api/v1/notes", token: alice.token,
                                                    body: NoteInput(title: "Mine", content: "secret", moveID: move.move.id))
                     .content.decode(NoteResponse.self)
-                #expect(try await app.send(.GET, "api/v1/notes/\(aliceNote.id)", token: bob.token).status == .notFound)
-                #expect(try await app.send(.GET, "api/v1/notes", token: bob.token).content.decode([NoteResponse].self).isEmpty)
+                let result6 = try await app.send(.GET, "api/v1/notes/\(aliceNote.id)", token: bob.token).status
+                #expect(result6 == .notFound)
+                let result7 = try await app.send(.GET, "api/v1/notes", token: bob.token).content.decode([NoteResponse].self)
+                #expect(result7.isEmpty)
 
                 // Alice still has full access.
-                #expect(try await app.send(.GET, movePath, token: alice.token).status == .ok)
+                let result8 = try await app.send(.GET, movePath, token: alice.token).status
+                #expect(result8 == .ok)
             }
         }
 
@@ -115,9 +122,12 @@ extension APITests {
                 _ = try await app.send(.POST, "api/v1/notes", token: session.token,
                                        body: NoteInput(title: "N", content: "c", moveID: move.id))
 
-                #expect(try await app.send(.DELETE, "api/v1/moves/\(move.id)", token: session.token).status == .noContent)
-                #expect(try await MoveTask.query(on: app.db).count() == 0)
-                #expect(try await Note.query(on: app.db).count() == 0)
+                let result9 = try await app.send(.DELETE, "api/v1/moves/\(move.id)", token: session.token).status
+                #expect(result9 == .noContent)
+                let result10 = try await MoveTask.query(on: app.db).count()
+                #expect(result10 == 0)
+                let result11 = try await Note.query(on: app.db).count()
+                #expect(result11 == 0)
             }
         }
 
@@ -125,7 +135,8 @@ extension APITests {
         func malformedIdentifier() async throws {
             try await withApp { app in
                 let session = try await app.registerUser()
-                #expect(try await app.send(.GET, "api/v1/moves/not-a-uuid", token: session.token).status == .badRequest)
+                let result12 = try await app.send(.GET, "api/v1/moves/not-a-uuid", token: session.token).status
+                #expect(result12 == .badRequest)
             }
         }
 
@@ -146,7 +157,8 @@ extension APITests {
                     .content.decode([NoteResponse].self)
                 #expect(search.map(\.title) == ["Ideas"])
 
-                #expect(try await app.send(.GET, "api/v1/notes?category=bogus", token: session.token).status == .badRequest)
+                let result13 = try await app.send(.GET, "api/v1/notes?category=bogus", token: session.token).status
+                #expect(result13 == .badRequest)
             }
         }
     }
