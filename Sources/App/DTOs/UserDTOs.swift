@@ -8,10 +8,13 @@ struct RegisterRequest: Content, Validatable {
     var password: String
     var phone: String?
     var preferredLocale: String?
+    /// Explicit acceptance of the Terms of Service and acknowledgement of the Privacy Policy.
+    var acceptTerms: Bool
 
     static func validations(_ validations: inout Validations) {
         validations.add("name", as: String.self, is: .count(1...100))
         validations.add("email", as: String.self, is: .email && .count(...254))
+        validations.add("acceptTerms", as: Bool.self, is: .valid)
         validations.add("password", as: String.self, is: .count(PasswordPolicy.minLength...))
         validations.add("phone", as: String?.self, is: .nil || .count(...32), required: false)
         validations.add("preferredLocale", as: String?.self, is: .nil || .in(SupportedLocale.codes), required: false)
@@ -104,4 +107,63 @@ struct AuthResponse: Content {
     let user: UserResponse
     let token: String
     let expiresAt: Date
+}
+
+// MARK: - GDPR data export (Art. 15 right of access / Art. 20 portability)
+
+struct DataExportResponse: Content {
+    struct Profile: Content {
+        let id: UUID
+        let name: String
+        let email: String
+        let phone: String?
+        let role: User.Role
+        let preferredLocale: String?
+        let termsVersion: String?
+        let termsAcceptedAt: Date?
+        let lastLoginAt: Date?
+        let createdAt: Date?
+    }
+
+    struct Session: Content {
+        let createdAt: Date?
+        let expiresAt: Date
+        let userAgent: String?
+    }
+
+    struct Review: Content {
+        let companyID: UUID
+        let rating: Int
+        let comment: String?
+        let isVerifiedMove: Bool
+        let isHidden: Bool
+        let createdAt: Date?
+    }
+
+    struct Claim: Content {
+        let companyID: UUID
+        let kvkNumber: String
+        let jobTitle: String
+        let message: String?
+        let status: CompanyClaim.Status
+        let createdAt: Date?
+    }
+
+    struct Report: Content {
+        let reviewID: UUID
+        let reason: ReviewReport.Reason
+        let details: String?
+        let status: ReviewReport.Status
+        let createdAt: Date?
+    }
+
+    let exportedAt: Date
+    let profile: Profile
+    let sessions: [Session]
+    let moves: [MoveDetailResponse]
+    let notes: [NoteResponse]
+    let reviews: [Review]
+    let companyClaims: [Claim]
+    let reviewReports: [Report]
+    let submittedCompanyIDs: [UUID]
 }

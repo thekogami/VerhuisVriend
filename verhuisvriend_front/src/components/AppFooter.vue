@@ -26,6 +26,14 @@ const repositoryUrl = 'https://github.com/thekogami/VerhuisVriend'
             <RouterLink to="/plan">{{ $t('footer.planMove') }}</RouterLink>
           </div>
           <div>
+            <h2>{{ $t('footer.legal') }}</h2>
+            <RouterLink to="/legal/privacy">{{ $t('footer.privacy') }}</RouterLink>
+            <RouterLink to="/legal/terms">{{ $t('footer.terms') }}</RouterLink>
+            <RouterLink to="/legal/reviews">{{ $t('footer.reviewPolicy') }}</RouterLink>
+            <RouterLink to="/legal/imprint">{{ $t('footer.imprint') }}</RouterLink>
+            <RouterLink to="/legal/attributions">{{ $t('footer.attributions') }}</RouterLink>
+          </div>
+          <div>
             <h2>{{ $t('footer.resources') }}</h2>
             <a :href="repositoryUrl" target="_blank" rel="noopener noreferrer">{{ $t('footer.github') }}</a>
             <a :href="`${repositoryUrl}/blob/main/docs/API.md`" target="_blank" rel="noopener noreferrer">{{ $t('footer.apiDocs') }}</a>
@@ -33,7 +41,10 @@ const repositoryUrl = 'https://github.com/thekogami/VerhuisVriend'
         </div>
       </div>
 
-      <p class="footer-bottom">&copy; {{ currentYear }} VerhuisVriend · {{ $t('footer.copyright') }}</p>
+      <p class="footer-bottom">
+        &copy; {{ currentYear }} VerhuisVriend · {{ $t('footer.copyright') }}<br />
+        {{ $t('footer.dataAttribution') }}
+      </p>
     </div>
   </footer>
 </template>

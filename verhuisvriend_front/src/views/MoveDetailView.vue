@@ -264,7 +264,7 @@ watch(() => props.id, load, { immediate: true })
             <p v-if="move.budget != null"><span class="text-muted text-small">{{ $t('move.budget') }}</span><br /><strong>{{ currency(move.budget) }}</strong></p>
             <p v-if="detail.neighborhood">
               <span class="text-muted text-small">{{ $t('move.neighborhood') }}</span><br />
-              <RouterLink :to="`/neighborhoods/${detail.neighborhood.id}`">{{ detail.neighborhood.name }}, {{ detail.neighborhood.city }}</RouterLink>
+              <RouterLink :to="`/neighborhoods/${detail.neighborhood.id}`">{{ detail.neighborhood.name }}, {{ detail.neighborhood.municipality }}</RouterLink>
             </p>
             <p v-if="detail.company">
               <span class="text-muted text-small">{{ $t('move.company') }}</span><br />

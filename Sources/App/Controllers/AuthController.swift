@@ -21,6 +21,8 @@ struct AuthController: RouteCollection {
         me.get(use: currentUser)
         me.patch(use: updateProfile)
         me.delete(use: deleteAccount)
+        me.grouped(RateLimitMiddleware(limiter: authRateLimiter, scope: "export"))
+            .get("export", use: exportData)
         me.grouped(RateLimitMiddleware(limiter: authRateLimiter, scope: "password"))
             .put("password", use: changePassword)
     }
@@ -30,6 +32,9 @@ struct AuthController: RouteCollection {
     func register(req: Request) async throws -> Response {
         try RegisterRequest.validate(content: req)
         let input = try req.content.decode(RegisterRequest.self)
+        guard input.acceptTerms else {
+            throw Abort(.unprocessableEntity, reason: "You must accept the Terms of Service and Privacy Policy.")
+        }
         try PasswordPolicy.validate(input.password)
 
         let email = User.normalize(email: input.email)
@@ -45,6 +50,8 @@ struct AuthController: RouteCollection {
             preferredLocale: input.preferredLocale
         )
         user.lastLoginAt = Date()
+        user.termsVersion = req.appConfig.termsVersion
+        user.termsAcceptedAt = Date()
 
         do {
             try await user.save(on: req.db)
@@ -185,6 +192,78 @@ struct AuthController: RouteCollection {
         }
         req.logger.info("Account deleted", metadata: ["userID": .string(user.id?.uuidString ?? "?")])
         return .noContent
+    }
+
+    // GET /users/me/export: machine-readable copy of all personal data (GDPR Art. 15 & 20).
+    @Sendable
+    func exportData(req: Request) async throws -> Response {
+        let user = try req.auth.require(User.self)
+        let userID = try user.requireID()
+        let db = req.db
+
+        let moves = try await Move.query(on: db).filter(\.$user.$id == userID).sort(\.$moveDate).all()
+        let moveIDs = moves.compactMap(\.id)
+        var tasks: [MoveTask] = []
+        if !moveIDs.isEmpty {
+            tasks = try await MoveTask.query(on: db).filter(\.$move.$id ~~ moveIDs).all()
+        }
+        let tasksByMove = Dictionary(grouping: tasks, by: { $0.$move.id })
+
+        var moveExports: [MoveDetailResponse] = []
+        for move in moves {
+            let moveTasks = tasksByMove[try move.requireID()] ?? []
+            moveExports.append(MoveDetailResponse(
+                move: try MoveResponse(move, tasks: moveTasks),
+                tasks: try moveTasks.map { try TaskResponse($0) },
+                company: nil,
+                neighborhood: nil
+            ))
+        }
+
+        let tokens = try await UserToken.query(on: db).filter(\.$user.$id == userID).all()
+        let sessions: [DataExportResponse.Session] = tokens.map {
+            DataExportResponse.Session(createdAt: $0.createdAt, expiresAt: $0.expiresAt, userAgent: $0.userAgent)
+        }
+
+        let notes: [NoteResponse] = try await Note.query(on: db).filter(\.$user.$id == userID).all()
+            .map { try NoteResponse($0) }
+
+        let reviewModels = try await CompanyReview.query(on: db).filter(\.$user.$id == userID).all()
+        let reviews: [DataExportResponse.Review] = reviewModels.map {
+            DataExportResponse.Review(companyID: $0.$company.id, rating: $0.rating, comment: $0.comment,
+                                      isVerifiedMove: $0.isVerifiedMove, isHidden: $0.isHidden, createdAt: $0.createdAt)
+        }
+
+        let claimModels = try await CompanyClaim.query(on: db).filter(\.$user.$id == userID).all()
+        let claims: [DataExportResponse.Claim] = claimModels.map {
+            DataExportResponse.Claim(companyID: $0.$company.id, kvkNumber: $0.kvkNumber, jobTitle: $0.jobTitle,
+                                     message: $0.message, status: $0.status, createdAt: $0.createdAt)
+        }
+
+        let reportModels = try await ReviewReport.query(on: db).filter(\.$reporter.$id == userID).all()
+        let reports: [DataExportResponse.Report] = reportModels.map {
+            DataExportResponse.Report(reviewID: $0.$review.id, reason: $0.reason, details: $0.details,
+                                      status: $0.status, createdAt: $0.createdAt)
+        }
+
+        let submitted: [UUID] = try await Company.query(on: db).filter(\.$submittedBy.$id == userID).all().compactMap(\.id)
+
+        let profile = DataExportResponse.Profile(
+            id: userID, name: user.name, email: user.email, phone: user.phone, role: user.role,
+            preferredLocale: user.preferredLocale, termsVersion: user.termsVersion,
+            termsAcceptedAt: user.termsAcceptedAt, lastLoginAt: user.lastLoginAt, createdAt: user.createdAt
+        )
+        let export = DataExportResponse(
+            exportedAt: Date(), profile: profile, sessions: sessions, moves: moveExports, notes: notes,
+            reviews: reviews, companyClaims: claims, reviewReports: reports, submittedCompanyIDs: submitted
+        )
+
+        let response = try await export.encodeResponse(for: req)
+        let stamp = ISO8601DateFormatter().string(from: Date()).prefix(10)
+        response.headers.replaceOrAdd(name: .contentDisposition,
+                                      value: "attachment; filename=\"verhuisvriend-export-\(stamp).json\"")
+        response.headers.replaceOrAdd(name: .cacheControl, value: "no-store")
+        return response
     }
 
     // MARK: - Helpers

@@ -206,7 +206,8 @@ struct MoveController: RouteCollection {
         guard (2000...2100).contains(year) else {
             throw Abort(.unprocessableEntity, reason: "moveDate is out of range.")
         }
-        if let companyID = input.companyID, try await Company.find(companyID, on: req.db) == nil {
+        if let companyID = input.companyID,
+           try await Company.query(on: req.db).filter(\.$id == companyID).filter(\.$status == .approved).count() == 0 {
             throw Abort(.unprocessableEntity, reason: "companyID does not reference an existing company.")
         }
         if let neighborhoodID = input.neighborhoodID, try await Neighborhood.find(neighborhoodID, on: req.db) == nil {

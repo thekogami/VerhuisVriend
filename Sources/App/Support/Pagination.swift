@@ -22,6 +22,23 @@ extension Request {
     }
 }
 
+extension PageResponse {
+    /// Pages an in-memory list (used where filtering happens in Swift).
+    init(paginating all: [Item], _ request: PageRequest) {
+        let start = min((request.page - 1) * request.per, all.count)
+        let end = min(start + request.per, all.count)
+        self.init(
+            items: Array(all[start..<end]),
+            metadata: PageMetadataResponse(
+                page: request.page,
+                per: request.per,
+                total: all.count,
+                pageCount: all.isEmpty ? 0 : Int((Double(all.count) / Double(request.per)).rounded(.up))
+            )
+        )
+    }
+}
+
 extension QueryBuilder {
     func paginated<Item: Content>(_ request: PageRequest, map transform: (Model) throws -> Item) async throws -> PageResponse<Item> {
         let page = try await paginate(request)

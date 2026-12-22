@@ -4,12 +4,14 @@ import { RouterLink } from 'vue-router'
 import { companyApi, neighborhoodApi, type Neighborhood } from '@/services/api'
 import { getErrorMessage } from '@/services/http'
 import { useAuthStore } from '@/stores/auth'
+import { useFormat } from '@/composables/useFormat'
 import AsyncState from '@/components/AsyncState.vue'
 import NeighborhoodCard from '@/components/NeighborhoodCard.vue'
 
 const auth = useAuthStore()
-const topNeighborhoods = ref<Neighborhood[]>([])
-const stats = ref<{ neighborhoods: number; cities: number; companies: number } | null>(null)
+const { integer } = useFormat()
+const featured = ref<Neighborhood[]>([])
+const stats = ref<{ neighborhoods: number; municipalities: number; companies: number } | null>(null)
 const loading = ref(true)
 const error = ref<string | null>(null)
 
@@ -17,14 +19,18 @@ async function load() {
   loading.value = true
   error.value = null
   try {
-    const [top, page, cities, companies] = await Promise.all([
-      neighborhoodApi.topRated(6),
-      neighborhoodApi.list({ per: 1 }),
-      neighborhoodApi.cities(),
-      companyApi.list(),
+    // Districts closest to a train station: a useful, data-driven starting point.
+    const [nearStation, municipalities, companies] = await Promise.all([
+      neighborhoodApi.list({ sort: 'station', per: 6 }),
+      neighborhoodApi.municipalities(),
+      companyApi.list({ per: 1 }),
     ])
-    topNeighborhoods.value = top
-    stats.value = { neighborhoods: page.metadata.total, cities: cities.length, companies: companies.length }
+    featured.value = nearStation.items
+    stats.value = {
+      neighborhoods: nearStation.metadata.total,
+      municipalities: municipalities.length,
+      companies: companies.metadata.total,
+    }
   } catch (err) {
     error.value = getErrorMessage(err)
   } finally {
@@ -36,7 +42,7 @@ const features = [
   { icon: '🗺️', key: 'maps' },
   { icon: '⭐', key: 'companies' },
   { icon: '✅', key: 'planning' },
-  { icon: '💶', key: 'budget' },
+  { icon: '📊', key: 'budget' },
   { icon: '🌍', key: 'multilingual' },
   { icon: '🔒', key: 'secure' },
 ]
@@ -57,17 +63,17 @@ onMounted(load)
       </div>
     </section>
 
-    <section v-if="stats" class="stats container" aria-label="Statistics">
+    <section v-if="stats && stats.neighborhoods > 0" class="stats container" :aria-label="$t('home.stats.label')">
       <div class="stat">
-        <strong>{{ stats.neighborhoods }}</strong>
+        <strong>{{ integer(stats.neighborhoods) }}</strong>
         <span>{{ $t('home.stats.neighborhoods') }}</span>
       </div>
       <div class="stat">
-        <strong>{{ stats.cities }}</strong>
-        <span>{{ $t('home.stats.cities') }}</span>
+        <strong>{{ integer(stats.municipalities) }}</strong>
+        <span>{{ $t('home.stats.municipalities') }}</span>
       </div>
       <div class="stat">
-        <strong>{{ stats.companies }}</strong>
+        <strong>{{ integer(stats.companies) }}</strong>
         <span>{{ $t('home.stats.companies') }}</span>
       </div>
     </section>
@@ -79,9 +85,9 @@ onMounted(load)
           <p>{{ $t('home.neighborhoods.subtitle') }}</p>
         </header>
 
-        <AsyncState :loading="loading" :error="error" :empty="!topNeighborhoods.length" :empty-text="$t('neighborhoods.empty')" @retry="load">
+        <AsyncState :loading="loading" :error="error" :empty="!featured.length" :empty-text="$t('home.neighborhoods.empty')" @retry="load">
           <div class="grid grid-3">
-            <NeighborhoodCard v-for="n in topNeighborhoods" :key="n.id" :neighborhood="n" />
+            <NeighborhoodCard v-for="n in featured" :key="n.id" :neighborhood="n" />
           </div>
           <div class="text-center section-footer">
             <RouterLink to="/neighborhoods" class="btn btn-secondary">{{ $t('home.neighborhoods.viewAll') }}</RouterLink>
@@ -110,7 +116,7 @@ onMounted(load)
       <div class="container text-center">
         <h2>{{ $t('home.cta.title') }}</h2>
         <p>{{ $t('home.cta.subtitle') }}</p>
-        <RouterLink :to="auth.isAuthenticated ? '/plan' : '/auth'" class="btn btn-lg cta-button">{{ $t('home.cta.button') }}</RouterLink>
+        <RouterLink :to="auth.isAuthenticated ? '/plan' : '/auth?mode=register'" class="btn btn-lg cta-button">{{ $t('home.cta.button') }}</RouterLink>
       </div>
     </section>
   </div>

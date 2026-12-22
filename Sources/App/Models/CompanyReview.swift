@@ -22,6 +22,15 @@ final class CompanyReview: Model, @unchecked Sendable {
     @OptionalField(key: "comment")
     var comment: String?
 
+    /// True when, at the time of writing, the author had a *completed* move in the planner that
+    /// used this company. Shown as "verified move" — the only verification the platform performs.
+    @Field(key: "is_verified_move")
+    var isVerifiedMove: Bool
+
+    /// Hidden by a moderator after a report. Hidden reviews are excluded from listings and ratings.
+    @Field(key: "is_hidden")
+    var isHidden: Bool
+
     @Timestamp(key: "created_at", on: .create)
     var createdAt: Date?
 
@@ -36,5 +45,7 @@ final class CompanyReview: Model, @unchecked Sendable {
         self.$user.id = userID
         self.rating = rating
         self.comment = comment
+        self.isVerifiedMove = false
+        self.isHidden = false
     }
 }

@@ -10,7 +10,8 @@
     "logout": "Log out",
     "toggleMenu": "Toggle menu",
     "language": "Language",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "admin": "Moderation"
   },
   "common": {
     "loading": "Loading…",
@@ -32,7 +33,8 @@
     "next": "Next",
     "pageOf": "Page {page} of {total}",
     "confirmDelete": "Are you sure? This cannot be undone.",
-    "results": "{count} result | {count} results"
+    "results": "{count} result | {count} results",
+    "change": "Change"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -45,19 +47,21 @@
   "home": {
     "hero": {
       "title": "Moving made simple.",
-      "subtitle": "Find your perfect neighborhood, compare moving companies and plan every step of your move in the Netherlands.",
+      "subtitle": "Compare every district in the Netherlands with official statistics, find real moving companies and plan every step of your move.",
       "explore": "Explore neighborhoods",
       "plan": "Plan my move"
     },
     "stats": {
-      "neighborhoods": "Neighborhoods",
-      "cities": "Student cities",
-      "companies": "Moving companies"
+      "neighborhoods": "Districts",
+      "companies": "Moving companies",
+      "label": "Key figures",
+      "municipalities": "Municipalities"
     },
     "neighborhoods": {
-      "title": "Top student neighborhoods",
-      "subtitle": "Rated on rent, safety, transport and student life",
-      "viewAll": "View all neighborhoods"
+      "title": "Close to the train station",
+      "subtitle": "Districts with the shortest average distance to a station, based on CBS data",
+      "viewAll": "View all neighborhoods",
+      "empty": "No neighborhood data has been imported yet."
     },
     "features": {
       "title": "Everything you need",
@@ -67,20 +71,20 @@
         "description": "Explore neighborhoods on a map and discover what's nearby."
       },
       "companies": {
-        "title": "Reviewed companies",
-        "description": "Compare moving companies rated by students like you."
+        "title": "Real companies",
+        "description": "Moving companies from OpenStreetMap and from the companies themselves, reviewed by people who moved with them."
       },
       "planning": {
         "title": "Smart checklist",
         "description": "Get a Dutch moving checklist with deadlines, from giving notice to registering at the gemeente."
       },
       "budget": {
-        "title": "Budget friendly",
-        "description": "Filter neighborhoods by rent and keep track of your moving budget."
+        "title": "Official data",
+        "description": "Home values, rental share and distances to stations, shops and schools from Statistics Netherlands (CBS)."
       },
       "multilingual": {
         "title": "Multilingual",
-        "description": "Available in six languages for international students."
+        "description": "Available in six languages for everyone moving to or within the Netherlands."
       },
       "secure": {
         "title": "Private & secure",
@@ -95,43 +99,57 @@
   },
   "neighborhoods": {
     "title": "Find your neighborhood",
-    "subtitle": "Discover student-friendly neighborhoods across the Netherlands",
+    "subtitle": "Official statistics for every district in the Netherlands",
     "filters": {
       "search": "Search",
-      "searchPlaceholder": "Name or city",
-      "city": "City",
-      "allCities": "All cities",
-      "maxRent": "Max rent (€)",
-      "minRating": "Min. rating",
-      "any": "Any",
+      "searchPlaceholder": "District, municipality or code",
       "sort": "Sort by",
-      "sortRating": "Highest rated",
-      "sortRent": "Lowest rent",
       "sortName": "Name",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "municipality": "Municipality",
+      "allMunicipalities": "All municipalities",
+      "maxHomeValue": "Max. avg. home value (€)",
+      "maxStationKm": "Max. km to a station",
+      "sortPopulation": "Most inhabitants",
+      "sortHomeValue": "Lowest home value",
+      "sortStation": "Closest to a station"
     },
-    "empty": "No neighborhoods match your filters."
+    "empty": "No neighborhoods match your filters.",
+    "attribution": "Source: CBS — Kerncijfers wijken en buurten, via PDOK (CC BY 4.0)."
   },
   "neighborhoodDetail": {
     "back": "Back",
     "location": "Location",
     "about": "About",
-    "averageRent": "Average rent",
-    "studentRating": "Student rating",
-    "safety": "Safety",
-    "transport": "Public transport",
-    "universityDistance": "Distance to university",
-    "amenities": "Amenities",
-    "tags": "Characteristics",
     "nearby": "Nearby neighborhoods",
     "notFound": "This neighborhood doesn't exist (anymore).",
     "backToList": "Back to neighborhoods",
     "planHere": "Plan a move here",
-    "away": "{distance} km away"
+    "away": "{distance} km away",
+    "housing": "Housing",
+    "people": "Residents",
+    "homeValue": "Average home value (WOZ)",
+    "rentalHomes": "Rental homes",
+    "ownerOccupied": "Owner-occupied homes",
+    "population": "Inhabitants",
+    "density": "Population density",
+    "densityUnit": "per km²",
+    "singleHouseholds": "Single-person households",
+    "age15to24": "Aged 15–24",
+    "age25to44": "Aged 25–44",
+    "distances": "Average distance to",
+    "trainStation": "Train station",
+    "supermarket": "Large supermarket",
+    "gp": "GP practice",
+    "primarySchool": "Primary school",
+    "daycare": "Daycare",
+    "source": "Source: {source}.",
+    "rentalShare": "{pct}% rental homes",
+    "moversHere": "Movers in this area"
   },
   "companies": {
     "title": "Moving companies",
-    "subtitle": "Compare companies and read reviews from other students",
+    "subtitle": "Real moving companies in the Netherlands. Verified listings are managed by the company itself.",
     "filters": {
       "search": "Search",
       "searchPlaceholder": "Company or service",
@@ -141,7 +159,8 @@
       "sort": "Sort by",
       "sortRating": "Best rated",
       "sortPrice": "Lowest price",
-      "sortName": "Name"
+      "sortName": "Name",
+      "verifiedOnly": "Verified only"
     },
     "from": "From {price}",
     "reviews": "No reviews yet | {count} review | {count} reviews",
@@ -150,7 +169,15 @@
     "languages": "Languages",
     "viewDetails": "View details",
     "empty": "No companies match your filters.",
-    "demoNotice": "Demo data: these companies are fictional."
+    "suggest": "Suggest a company",
+    "verified": "Verified",
+    "verifiedHint": "The company confirmed this listing with its KvK number.",
+    "unverified": "Unverified",
+    "unverifiedHint": "Not (yet) confirmed by the company. Details may be outdated.",
+    "statusPending": "Awaiting moderation",
+    "statusRejected": "Rejected",
+    "managedByYou": "Managed by you",
+    "osmAttribution": "Imported listings: © OpenStreetMap contributors (ODbL)."
   },
   "companyDetail": {
     "contact": "Contact",
@@ -170,13 +197,43 @@
     "reviewDeleted": "Your review was deleted.",
     "notFound": "This company doesn't exist (anymore).",
     "backToList": "Back to companies",
-    "you": "you"
+    "you": "you",
+    "verifiedMove": "Verified move",
+    "verifiedMoveHint": "The author completed a move with this company in the VerhuisVriend planner.",
+    "reviewHint": "Be honest and factual and don't include personal data. Reviews follow our review policy.",
+    "reviewPolicy": "How reviews work",
+    "report": "Report",
+    "reportTitle": "Report this review",
+    "reportReason": "Reason",
+    "reportDetails": "Details",
+    "reportSubmit": "Send report",
+    "reportSent": "Thanks. A moderator will look at it.",
+    "reasons": {
+      "fake": "Fake or not based on a real experience",
+      "offensive": "Offensive or discriminatory",
+      "spam": "Spam or advertising",
+      "conflict_of_interest": "Written by the company or a competitor",
+      "personal_data": "Contains personal data",
+      "other": "Something else"
+    },
+    "claimTitle": "Is this your company?",
+    "claimText": "Claim this listing to keep it up to date and get the Verified badge. We check your KvK number in the Chamber of Commerce register before approving.",
+    "claimButton": "Claim this listing",
+    "claimSubmit": "Send claim",
+    "claimSent": "Claim received. A moderator will review it.",
+    "jobTitle": "Your role at the company",
+    "claimMessage": "Message for the moderator",
+    "editListing": "Edit listing",
+    "listingSaved": "Listing saved.",
+    "pendingNotice": "This listing is awaiting moderation and is only visible to you.",
+    "unverifiedOsmNotice": "This listing comes from OpenStreetMap and hasn't been confirmed by the company. Contact details may be outdated.",
+    "unverifiedNotice": "This listing hasn't been confirmed by the company yet."
   },
   "auth": {
     "welcomeBack": "Welcome back",
     "createAccount": "Create account",
     "signInSubtitle": "Sign in to continue planning your move",
-    "registerSubtitle": "Join students finding their perfect home",
+    "registerSubtitle": "Join people finding their next home in the Netherlands",
     "name": "Full name",
     "email": "Email",
     "password": "Password",
@@ -192,7 +249,11 @@
     "hidePassword": "Hide password",
     "signedIn": "Welcome back, {name}!",
     "registered": "Your account was created. Welcome, {name}!",
-    "signedOut": "You have been signed out."
+    "signedOut": "You have been signed out.",
+    "acceptTerms": "I agree to the {terms} and have read the {privacy}.",
+    "termsLink": "Terms of Service",
+    "privacyLink": "Privacy Policy",
+    "mustAcceptTerms": "Please accept the Terms of Service to create an account."
   },
   "dashboard": {
     "welcome": "Welcome back, {name}!",
@@ -266,7 +327,9 @@
       "none": "Not decided yet",
       "generateChecklist": "Generate the recommended checklist",
       "create": "Create plan",
-      "created": "Your moving plan is ready!"
+      "created": "Your moving plan is ready!",
+      "searchNeighborhood": "Search a district or municipality",
+      "searchCompany": "Search a moving company"
     },
     "status": {
       "planning": "Planning",
@@ -339,11 +402,16 @@
     "sessionsText": "Signed in on a shared or lost device? Sign out of every session.",
     "logoutAll": "Sign out everywhere",
     "dangerZone": "Danger zone",
-    "deleteText": "Permanently delete your account, moves, tasks, notes and reviews.",
+    "deleteText": "Permanently delete your account, moves, tasks, notes, reviews and claims.",
     "deleteAccount": "Delete account",
     "deleteConfirmLabel": "Enter your password to confirm",
     "accountDeleted": "Your account has been deleted.",
-    "memberSince": "Member since {date}"
+    "memberSince": "Member since {date}",
+    "dataTitle": "Your data",
+    "dataText": "Download a copy of all personal data we store about you, in a machine-readable format (JSON).",
+    "exportButton": "Download my data",
+    "exported": "Your data was downloaded.",
+    "myCompanies": "My company listings"
   },
   "notFound": {
     "title": "Page not found",
@@ -351,7 +419,7 @@
     "home": "Go home"
   },
   "footer": {
-    "tagline": "Moving made simple for students in the Netherlands.",
+    "tagline": "Moving made simple in the Netherlands.",
     "product": "Product",
     "resources": "Resources",
     "neighborhoods": "Neighborhoods",
@@ -359,6 +427,61 @@
     "planMove": "Plan Move",
     "github": "GitHub",
     "apiDocs": "API documentation",
-    "copyright": "Built with Swift, Vapor & Vue."
+    "copyright": "Built with Swift, Vapor & Vue.",
+    "legal": "Legal",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "reviewPolicy": "How reviews work",
+    "imprint": "Legal notice",
+    "attributions": "Data sources & licences",
+    "dataAttribution": "Statistics: CBS (CC BY 4.0) · Maps and company data: © OpenStreetMap contributors (ODbL)"
+  },
+  "companyForm": {
+    "suggestTitle": "Suggest a moving company",
+    "suggestText": "Know a moving company that's missing? Add it and a moderator will publish it after a quick check.",
+    "name": "Company name",
+    "description": "Description",
+    "website": "Website",
+    "kvkNumber": "KvK number",
+    "email": "Email",
+    "phone": "Phone",
+    "address": "Street and number",
+    "postcode": "Postcode",
+    "city": "City",
+    "serviceAreas": "Service areas",
+    "services": "Services offered",
+    "languages": "Languages spoken",
+    "startingPrice": "Starting price (€)",
+    "listHint": "Separate multiple values with commas.",
+    "submit": "Submit for review",
+    "submitted": "Thanks! Your suggestion will appear after moderation."
+  },
+  "admin": {
+    "title": "Moderation",
+    "subtitle": "Review claims, new listings and reported reviews.",
+    "tabs": {
+      "claims": "Claims",
+      "companies": "New listings",
+      "reports": "Reported reviews"
+    },
+    "empty": "Nothing to review. 🎉",
+    "approve": "Approve",
+    "reject": "Reject",
+    "dismiss": "Keep review",
+    "hideReview": "Hide review",
+    "done": "Saved.",
+    "claimant": "Claimant",
+    "checkKvk": "Check in the KvK register",
+    "viewCompany": "View company",
+    "sources": {
+      "osm": "OpenStreetMap",
+      "submission": "User suggestion",
+      "admin": "Admin"
+    }
+  },
+  "legal": {
+    "englishOnly": "Legal documents are available in English only.",
+    "lastUpdated": "Last updated: {date}",
+    "draftNotice": "Draft: the operator's legal details have not been filled in yet."
   }
 }

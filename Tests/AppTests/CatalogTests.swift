@@ -9,20 +9,27 @@ extension APITests {
         @Test("Neighborhoods are public, paginated and filterable")
         func listNeighborhoods() async throws {
             try await withApp { app in
-                let page = try await app.send(.GET, "api/v1/neighborhoods?per=5")
-                    .content.decode(PageResponse<NeighborhoodResponse>.self)
-                #expect(page.items.count == 5)
-                #expect(page.metadata.total >= 13)
-                #expect(page.metadata.pageCount == Int((Double(page.metadata.total) / 5).rounded(.up)))
+                try await Fixtures.seedNeighborhoods(on: app.db)
 
-                let utrecht = try await app.send(.GET, "api/v1/neighborhoods?city=Utrecht")
+                let page = try await app.send(.GET, "api/v1/neighborhoods?per=2")
                     .content.decode(PageResponse<NeighborhoodResponse>.self)
-                #expect(!utrecht.items.isEmpty)
-                #expect(utrecht.items.allSatisfy { $0.city == "Utrecht" })
+                #expect(page.items.count == 2)
+                #expect(page.metadata.total == 5)
+                #expect(page.metadata.pageCount == 3)
 
-                let cheap = try await app.send(.GET, "api/v1/neighborhoods?maxRent=600")
+                let utrecht = try await app.send(.GET, "api/v1/neighborhoods?municipality=Utrecht")
                     .content.decode(PageResponse<NeighborhoodResponse>.self)
-                #expect(cheap.items.allSatisfy { ($0.averageRent ?? .infinity) <= 600 })
+                #expect(utrecht.items.count == 3)
+                #expect(utrecht.items.allSatisfy { $0.municipality == "Utrecht" })
+                #expect(utrecht.items.first?.dataSource.contains("CBS") == true)
+
+                let affordable = try await app.send(.GET, "api/v1/neighborhoods?maxHomeValue=400000&sort=homeValue")
+                    .content.decode(PageResponse<NeighborhoodResponse>.self)
+                #expect(affordable.items.map(\.name) == ["Overvecht", "Stadsdriehoek"])
+
+                let municipalities = try await app.send(.GET, "api/v1/neighborhoods/municipalities")
+                    .content.decode([String].self)
+                #expect(municipalities == ["Amsterdam", "Rotterdam", "Utrecht"])
 
                 // `%` must be treated literally, not as a wildcard matching everything.
                 let wildcard = try await app.send(.GET, "api/v1/neighborhoods?q=%25")
@@ -34,75 +41,68 @@ extension APITests {
         @Test("Nearby search returns results sorted by distance")
         func nearby() async throws {
             try await withApp { app in
+                try await Fixtures.seedNeighborhoods(on: app.db)
                 let results = try await app.send(.GET, "api/v1/neighborhoods/nearby?lat=52.09&lon=5.12&radius=10")
                     .content.decode([NeighborhoodResponse].self)
-                #expect(!results.isEmpty)
-                #expect(results.allSatisfy { $0.city == "Utrecht" })
+                #expect(results.count == 3)
+                #expect(results.allSatisfy { $0.municipality == "Utrecht" })
                 let distances = results.compactMap(\.distanceKm)
                 #expect(distances == distances.sorted())
 
-                let result1 = try await app.send(.GET, "api/v1/neighborhoods/nearby?lat=999&lon=5").status
-                #expect(result1 == .badRequest)
+                let invalid = try await app.send(.GET, "api/v1/neighborhoods/nearby?lat=999&lon=5").status
+                #expect(invalid == .badRequest)
             }
         }
 
-        @Test("Only administrators can modify the catalogue")
-        func catalogueWritesRequireAdmin() async throws {
+        @Test("Only administrators can edit neighborhood descriptions; statistics are read-only")
+        func editorialRequiresAdmin() async throws {
             try await withApp { app in
+                let district = try await Fixtures.neighborhood("WK0344AA", name: "Binnenstad", municipality: "Utrecht",
+                                                               lat: 52.09, lon: 5.12, on: app.db)
+                let path = "api/v1/neighborhoods/\(try district.requireID())"
                 let user = try await app.registerUser()
                 let admin = try await app.adminToken()
-                let input = NeighborhoodInput(name: "Lombok", city: "Utrecht", description: nil,
-                                              latitude: 52.0907, longitude: 5.0987, studentRating: 4.2,
-                                              averageRent: 650, universityDistance: 3, transportScore: 4,
-                                              safetyRating: 4.1, amenities: ["Market", " market "], tags: ["multicultural"])
+                let body = NeighborhoodEditorialInput(description: "Historic centre with canals.")
 
-                let result2 = try await app.send(.POST, "api/v1/neighborhoods", token: nil, body: input).status
-                #expect(result2 == .unauthorized)
-                let result3 = try await app.send(.POST, "api/v1/neighborhoods", token: user.token, body: input).status
-                #expect(result3 == .forbidden)
+                let anonymous = try await app.send(.PATCH, path, token: nil, body: body).status
+                #expect(anonymous == .unauthorized)
+                let regular = try await app.send(.PATCH, path, token: user.token, body: body).status
+                #expect(regular == .forbidden)
 
-                let created = try await app.send(.POST, "api/v1/neighborhoods", token: admin, body: input)
-                #expect(created.status == .created)
-                let result4 = try created.content.decode(NeighborhoodResponse.self).amenities
-                #expect(result4 == ["Market"])
+                let updated = try await app.send(.PATCH, path, token: admin, body: body)
+                #expect(updated.status == .ok)
+                let description = try updated.content.decode(NeighborhoodResponse.self).description
+                #expect(description == "Historic centre with canals.")
 
-                // Same name in the same city violates the unique constraint → 409.
-                let result5 = try await app.send(.POST, "api/v1/neighborhoods", token: admin, body: input).status
-                #expect(result5 == .conflict)
-
-                var invalid = input
-                invalid.name = "Elsewhere"
-                invalid.latitude = 123
-                let result6 = try await app.send(.POST, "api/v1/neighborhoods", token: admin, body: invalid).status
-                #expect(result6 == .badRequest)
+                let removedCreate = try await app.send(.POST, "api/v1/neighborhoods", token: admin, body: body).status
+                #expect(removedCreate == .notFound)
             }
         }
 
         @Test("Company ratings are aggregated from reviews, one review per user")
         func reviewAggregation() async throws {
             try await withApp { app in
-                let companyLookup = try await Company.query(on: app.db).first()
-                let company = try #require(companyLookup)
+                let company = try await Fixtures.company("Verhuisbedrijf Utrecht", city: "Utrecht", on: app.db)
                 let companyID = try company.requireID()
                 let path = "api/v1/companies/\(companyID)/reviews/mine"
 
                 let alice = try await app.registerUser()
                 let bob = try await app.registerUser()
 
-                let result7 = try await app.send(.PUT, path, token: alice.token, body: ReviewInput(rating: 5, comment: "Great")).status
-                #expect(result7 == .ok)
-                let result8 = try await app.send(.PUT, path, token: bob.token, body: ReviewInput(rating: 3, comment: nil)).status
-                #expect(result8 == .ok)
+                let first = try await app.send(.PUT, path, token: alice.token, body: ReviewInput(rating: 5, comment: "Great")).status
+                #expect(first == .ok)
+                let second = try await app.send(.PUT, path, token: bob.token, body: ReviewInput(rating: 3, comment: nil)).status
+                #expect(second == .ok)
                 // Alice edits her review instead of adding a second one.
-                let result9 = try await app.send(.PUT, path, token: alice.token, body: ReviewInput(rating: 4, comment: "Good")).status
-                #expect(result9 == .ok)
+                let edited = try await app.send(.PUT, path, token: alice.token, body: ReviewInput(rating: 4, comment: "Good")).status
+                #expect(edited == .ok)
 
                 var refreshed = try await app.send(.GET, "api/v1/companies/\(companyID)").content.decode(CompanyResponse.self)
                 #expect(refreshed.reviewCount == 2)
                 #expect(refreshed.averageRating == 3.5)
 
-                let result10 = try await app.send(.DELETE, path, token: bob.token).status
-                #expect(result10 == .noContent)
+                let deleted = try await app.send(.DELETE, path, token: bob.token).status
+                #expect(deleted == .noContent)
                 refreshed = try await app.send(.GET, "api/v1/companies/\(companyID)").content.decode(CompanyResponse.self)
                 #expect(refreshed.reviewCount == 1)
                 #expect(refreshed.averageRating == 4)
@@ -111,23 +111,50 @@ extension APITests {
                     .content.decode(PageResponse<ReviewResponse>.self)
                 #expect(reviews.items.count == 1)
                 #expect(reviews.items.first?.isMine == true)
+                #expect(reviews.items.first?.isVerifiedMove == false)
 
-                let result11 = try await app.send(.PUT, path, token: alice.token, body: ReviewInput(rating: 9, comment: nil)).status
-                #expect(result11 == .badRequest)
+                let invalid = try await app.send(.PUT, path, token: alice.token, body: ReviewInput(rating: 9, comment: nil)).status
+                #expect(invalid == .badRequest)
             }
         }
 
-        @Test("Companies can be filtered by city and language")
+        @Test("A completed move with the company marks the review as a verified move")
+        func verifiedMoveReview() async throws {
+            try await withApp { app in
+                let company = try await Fixtures.company("Movers BV", on: app.db)
+                let companyID = try company.requireID()
+                let session = try await app.registerUser()
+
+                let move = MoveInput(title: "Move", moveDate: futureMoveDate(), fromLocation: "A", toLocation: "B",
+                                     status: .completed, companyID: companyID)
+                let created = try await app.send(.POST, "api/v1/moves", token: session.token, body: move).status
+                #expect(created == .created)
+
+                let review = try await app.send(.PUT, "api/v1/companies/\(companyID)/reviews/mine", token: session.token,
+                                                body: ReviewInput(rating: 5, comment: "On time"))
+                    .content.decode(ReviewResponse.self)
+                #expect(review.isVerifiedMove)
+            }
+        }
+
+        @Test("Companies can be filtered by city and language; only approved listings are public")
         func companyFilters() async throws {
             try await withApp { app in
+                try await Fixtures.company("Groningen Verhuizingen", city: "Groningen", languages: ["Dutch", "German"], on: app.db)
+                try await Fixtures.company("Noord Movers", languages: ["Dutch", "English"], areas: ["Groningen", "Assen"], on: app.db)
+                try await Fixtures.company("Utrecht Moves", city: "Utrecht", languages: ["English"], on: app.db)
+                let hidden = try await Fixtures.company("Pending Movers", city: "Groningen", status: .pending, on: app.db)
+
                 let inGroningen = try await app.send(.GET, "api/v1/companies?city=groningen")
-                    .content.decode([CompanyResponse].self)
-                #expect(!inGroningen.isEmpty)
-                #expect(inGroningen.allSatisfy { $0.serviceAreas.contains("Groningen") })
+                    .content.decode(PageResponse<CompanyResponse>.self)
+                #expect(Set(inGroningen.items.map(\.name)) == ["Groningen Verhuizingen", "Noord Movers"])
 
                 let german = try await app.send(.GET, "api/v1/companies?language=German")
-                    .content.decode([CompanyResponse].self)
-                #expect(german.allSatisfy { $0.languagesSpoken.contains("German") })
+                    .content.decode(PageResponse<CompanyResponse>.self)
+                #expect(german.items.map(\.name) == ["Groningen Verhuizingen"])
+
+                let pendingStatus = try await app.send(.GET, "api/v1/companies/\(try hidden.requireID())").status
+                #expect(pendingStatus == .notFound)
             }
         }
     }

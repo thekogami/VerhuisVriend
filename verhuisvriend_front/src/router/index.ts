@@ -7,6 +7,7 @@ import { safeRedirect } from '@/utils/redirect'
 declare module 'vue-router' {
   interface RouteMeta {
     requiresAuth?: boolean
+    requiresAdmin?: boolean
     guestOnly?: boolean
     /** i18n key for the document title. */
     title?: string
@@ -35,6 +36,19 @@ const router = createRouter({
       name: 'companies',
       component: () => import('@/views/CompaniesView.vue'),
       meta: { title: 'nav.companies' },
+    },
+    {
+      path: '/companies/new',
+      name: 'company-new',
+      component: () => import('@/views/CompanyFormView.vue'),
+      meta: { requiresAuth: true, title: 'companyForm.suggestTitle' },
+    },
+    {
+      path: '/companies/:id/edit',
+      name: 'company-edit',
+      component: () => import('@/views/CompanyFormView.vue'),
+      props: true,
+      meta: { requiresAuth: true, title: 'companyDetail.editListing' },
     },
     {
       path: '/companies/:id',
@@ -70,6 +84,19 @@ const router = createRouter({
       meta: { requiresAuth: true, title: 'nav.account' },
     },
     {
+      path: '/admin',
+      name: 'admin',
+      component: () => import('@/views/AdminView.vue'),
+      meta: { requiresAuth: true, requiresAdmin: true, title: 'admin.title' },
+    },
+    {
+      path: '/legal/:doc(privacy|terms|reviews|imprint|attributions)',
+      name: 'legal',
+      component: () => import('@/views/LegalView.vue'),
+      props: true,
+      meta: { title: 'footer.legal' },
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue'),
@@ -83,12 +110,14 @@ const router = createRouter({
   },
 })
 
-/** Only same-app, path-only redirects are honoured (prevents open redirects via `?redirect=`). */
-
 router.beforeEach((to: RouteLocationNormalized) => {
   const auth = useAuthStore()
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
     return { name: 'auth', query: { redirect: to.fullPath } }
+  }
+  // UX only: the API enforces the admin role on every moderation endpoint.
+  if (to.meta.requiresAdmin && !auth.isAdmin) {
+    return { name: 'not-found', params: { pathMatch: to.path.slice(1).split('/') } }
   }
   if (to.meta.guestOnly && auth.isAuthenticated) {
     return safeRedirect(to.query.redirect)

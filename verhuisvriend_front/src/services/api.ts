@@ -33,36 +33,55 @@ export interface RegisterPayload {
   password: string
   phone?: string
   preferredLocale?: string
+  acceptTerms: boolean
 }
 
 // ---------- Catalogue ----------
 
+/** A Dutch district with official CBS statistics. Every statistic may be missing (suppressed by CBS). */
 export interface Neighborhood {
   id: string
+  code: string
   name: string
-  city: string
+  municipality: string
+  municipalityCode: string
   description?: string
   latitude: number
   longitude: number
-  studentRating?: number
-  averageRent?: number
-  universityDistance?: number
-  transportScore?: number
-  safetyRating?: number
-  amenities: string[]
-  tags: string[]
+  population?: number
+  populationDensity?: number
+  /** Average WOZ value in EUR. */
+  averageHomeValue?: number
+  rentalHomesPercentage?: number
+  ownerOccupiedPercentage?: number
+  singlePersonHouseholdsPercentage?: number
+  age15To24Percentage?: number
+  age25To44Percentage?: number
+  trainStationKm?: number
+  supermarketKm?: number
+  generalPractitionerKm?: number
+  primarySchoolKm?: number
+  daycareKm?: number
+  dataYear: number
+  dataSource: string
   distanceKm?: number
+  updatedAt?: string
 }
+
+export type NeighborhoodSort = 'name' | 'population' | 'homeValue' | 'station'
 
 export interface NeighborhoodQuery {
   q?: string
-  city?: string
-  maxRent?: number
-  minRating?: number
-  sort?: 'rating' | 'rent' | 'name'
+  municipality?: string
+  maxHomeValue?: number
+  maxStationKm?: number
+  sort?: NeighborhoodSort
   page?: number
   per?: number
 }
+
+export type CompanyStatus = 'pending' | 'approved' | 'rejected'
+export type CompanySource = 'osm' | 'submission' | 'admin'
 
 export interface Company {
   id: string
@@ -72,19 +91,64 @@ export interface Company {
   phone?: string
   website?: string
   address?: string
+  postcode?: string
+  city?: string
+  latitude?: number
+  longitude?: number
+  kvkNumber?: string
   serviceAreas: string[]
   servicesOffered: string[]
   languagesSpoken: string[]
   startingPrice?: number
+  status: CompanyStatus
+  source: CompanySource
+  isVerified: boolean
+  isMine: boolean
   averageRating?: number
   reviewCount: number
+  updatedAt?: string
+}
+
+export interface CompanyInput {
+  name: string
+  description?: string | null
+  email?: string | null
+  phone?: string | null
+  website?: string | null
+  address?: string | null
+  postcode?: string | null
+  city?: string | null
+  kvkNumber?: string | null
+  serviceAreas?: string[]
+  servicesOffered?: string[]
+  languagesSpoken?: string[]
+  startingPrice?: number | null
 }
 
 export interface CompanyQuery {
   q?: string
   city?: string
   language?: string
+  verified?: boolean
   sort?: 'rating' | 'price' | 'name'
+  page?: number
+  per?: number
+}
+
+export type ClaimStatus = 'pending' | 'approved' | 'rejected'
+
+export interface CompanyClaim {
+  id: string
+  companyID: string
+  companyName?: string
+  kvkNumber: string
+  jobTitle: string
+  message?: string
+  status: ClaimStatus
+  claimantName?: string
+  claimantEmail?: string
+  createdAt?: string
+  reviewedAt?: string
 }
 
 export interface Review {
@@ -92,9 +156,28 @@ export interface Review {
   rating: number
   comment?: string
   authorName: string
+  isVerifiedMove: boolean
   isMine: boolean
   createdAt?: string
   updatedAt?: string
+}
+
+export const REPORT_REASONS = ['fake', 'offensive', 'spam', 'conflict_of_interest', 'personal_data', 'other'] as const
+export type ReportReason = (typeof REPORT_REASONS)[number]
+export type ReportStatus = 'open' | 'dismissed' | 'actioned'
+
+export interface ReviewReport {
+  id: string
+  reviewID: string
+  reason: ReportReason
+  details?: string
+  status: ReportStatus
+  reviewRating?: number
+  reviewComment?: string
+  reviewIsHidden?: boolean
+  companyID?: string
+  createdAt?: string
+  resolvedAt?: string
 }
 
 // ---------- Planner ----------
@@ -213,25 +296,49 @@ export const accountApi = {
     http.patch<User>('/users/me', data).then((r) => r.data),
   changePassword: (data: { currentPassword: string; newPassword: string }) => http.put('/users/me/password', data),
   deleteAccount: (password: string) => http.delete('/users/me', { data: { password } }),
+  /** GDPR export: the raw JSON document, downloaded as a file by the caller. */
+  exportData: () => http.get<Blob>('/users/me/export', { responseType: 'blob' }).then((r) => r.data),
 }
 
 export const neighborhoodApi = {
   list: (params: NeighborhoodQuery = {}) => http.get<Page<Neighborhood>>('/neighborhoods', { params }).then((r) => r.data),
-  cities: () => http.get<string[]>('/neighborhoods/cities').then((r) => r.data),
-  topRated: (limit = 6) => http.get<Neighborhood[]>('/neighborhoods/top-rated', { params: { limit } }).then((r) => r.data),
-  nearby: (lat: number, lon: number, radius = 5, excludeID?: string) =>
+  municipalities: () => http.get<string[]>('/neighborhoods/municipalities').then((r) => r.data),
+  nearby: (lat: number, lon: number, radius = 3, excludeID?: string) =>
     http.get<Neighborhood[]>('/neighborhoods/nearby', { params: { lat, lon, radius, excludeID } }).then((r) => r.data),
   get: (neighborhoodID: string) => http.get<Neighborhood>(`/neighborhoods/${id(neighborhoodID)}`).then((r) => r.data),
 }
 
 export const companyApi = {
-  list: (params: CompanyQuery = {}) => http.get<Company[]>('/companies', { params }).then((r) => r.data),
+  list: (params: CompanyQuery = {}) => http.get<Page<Company>>('/companies', { params }).then((r) => r.data),
   get: (companyID: string) => http.get<Company>(`/companies/${id(companyID)}`).then((r) => r.data),
+  mine: () => http.get<Company[]>('/companies/mine').then((r) => r.data),
+  submit: (data: CompanyInput) => http.post<Company>('/companies', data).then((r) => r.data),
+  update: (companyID: string, data: CompanyInput) => http.put<Company>(`/companies/${id(companyID)}`, data).then((r) => r.data),
+  claim: (companyID: string, data: { kvkNumber: string; jobTitle: string; message?: string }) =>
+    http.post<CompanyClaim>(`/companies/${id(companyID)}/claims`, data).then((r) => r.data),
+
   reviews: (companyID: string, page = 1) =>
     http.get<Page<Review>>(`/companies/${id(companyID)}/reviews`, { params: { page } }).then((r) => r.data),
   saveMyReview: (companyID: string, data: { rating: number; comment?: string }) =>
     http.put<Review>(`/companies/${id(companyID)}/reviews/mine`, data).then((r) => r.data),
   deleteMyReview: (companyID: string) => http.delete(`/companies/${id(companyID)}/reviews/mine`),
+  reportReview: (companyID: string, reviewID: string, data: { reason: ReportReason; details?: string }) =>
+    http.post(`/companies/${id(companyID)}/reviews/${id(reviewID)}/reports`, data),
+}
+
+export const adminApi = {
+  companies: (status?: CompanyStatus, page = 1) =>
+    http.get<Page<Company>>('/admin/companies', { params: { status, page } }).then((r) => r.data),
+  setCompanyStatus: (companyID: string, status: CompanyStatus) =>
+    http.patch<Company>(`/admin/companies/${id(companyID)}`, { status }).then((r) => r.data),
+  claims: (status?: ClaimStatus, page = 1) =>
+    http.get<Page<CompanyClaim>>('/admin/claims', { params: { status, page } }).then((r) => r.data),
+  decideClaim: (claimID: string, status: Exclude<ClaimStatus, 'pending'>) =>
+    http.patch<CompanyClaim>(`/admin/claims/${id(claimID)}`, { status }).then((r) => r.data),
+  reports: (status?: ReportStatus, page = 1) =>
+    http.get<Page<ReviewReport>>('/admin/review-reports', { params: { status, page } }).then((r) => r.data),
+  decideReport: (reportID: string, action: 'dismiss' | 'hide_review') =>
+    http.patch<ReviewReport>(`/admin/review-reports/${id(reportID)}`, { action }).then((r) => r.data),
 }
 
 export const moveApi = {

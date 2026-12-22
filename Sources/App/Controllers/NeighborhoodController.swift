@@ -1,23 +1,21 @@
 import Fluent
 import Vapor
 
-/// Public, read-only catalogue of neighbourhoods. Writes are restricted to administrators.
+/// Public, read-only catalogue of Dutch districts backed by official CBS statistics.
+/// Statistics are owned by the import job; administrators may only add editorial text.
 struct NeighborhoodController: RouteCollection {
     func boot(routes: any RoutesBuilder) throws {
         let neighborhoods = routes.grouped("neighborhoods")
         neighborhoods.get(use: index)
-        neighborhoods.get("cities", use: cities)
-        neighborhoods.get("top-rated", use: topRated)
+        neighborhoods.get("municipalities", use: municipalities)
         neighborhoods.get("nearby", use: nearby)
         neighborhoods.get(":neighborhoodID", use: show)
 
         let admin = neighborhoods.grouped(UserBearerAuthenticator(), User.guardMiddleware(), RequireAdminMiddleware())
-        admin.post(use: create)
-        admin.put(":neighborhoodID", use: update)
-        admin.delete(":neighborhoodID", use: delete)
+        admin.patch(":neighborhoodID", use: updateEditorial)
     }
 
-    /// GET /neighborhoods?q=&city=&maxRent=&minRating=&sort=rating|rent|name|distance&page=&per=
+    /// GET /neighborhoods?q=&municipality=&maxHomeValue=&maxStationKm=&sort=name|population|homeValue|station&page=&per=
     @Sendable
     func index(req: Request) async throws -> PageResponse<NeighborhoodResponse> {
         let query = Neighborhood.query(on: req.db)
@@ -26,56 +24,46 @@ struct NeighborhoodController: RouteCollection {
             let pattern = likePattern(containing: String(term.prefix(100)))
             query.group(.or) { group in
                 group.filter(\.$name, .custom("ILIKE"), pattern)
-                group.filter(\.$city, .custom("ILIKE"), pattern)
+                group.filter(\.$municipality, .custom("ILIKE"), pattern)
+                group.filter(\.$code, .custom("ILIKE"), pattern)
             }
         }
-        if let city = req.query[String.self, at: "city"]?.trimmed, !city.isEmpty {
-            query.filter(\.$city == city)
+        if let municipality = req.query[String.self, at: "municipality"]?.trimmed, !municipality.isEmpty {
+            query.filter(\.$municipality == municipality)
         }
-        if let maxRent = req.query[Double.self, at: "maxRent"] {
-            query.filter(\.$averageRent <= maxRent)
+        if let maxHomeValue = req.query[Int.self, at: "maxHomeValue"] {
+            query.filter(\.$averageHomeValue <= maxHomeValue)
         }
-        if let minRating = req.query[Double.self, at: "minRating"] {
-            query.filter(\.$studentRating >= minRating)
+        if let maxStationKm = req.query[Double.self, at: "maxStationKm"] {
+            query.filter(\.$trainStationKm <= maxStationKm)
         }
 
-        switch req.query[String.self, at: "sort"] ?? "rating" {
-        case "rent":
-            query.sort(\.$averageRent, .ascending)
-        case "name":
-            query.sort(\.$name, .ascending)
+        switch req.query[String.self, at: "sort"] ?? "name" {
+        case "population":
+            query.sort(\.$population, .descending)
+        case "homeValue":
+            query.sort(\.$averageHomeValue, .ascending)
+        case "station":
+            query.sort(\.$trainStationKm, .ascending)
         default:
-            query.sort(\.$studentRating, .descending)
+            break
         }
         // Deterministic order across pages.
-        query.sort(\.$name, .ascending).sort(\.$id, .ascending)
+        query.sort(\.$name, .ascending).sort(\.$municipality, .ascending).sort(\.$id, .ascending)
 
         return try await query.paginated(req.pageRequest(defaultPer: 12, maxPer: 50)) { try NeighborhoodResponse($0) }
     }
 
-    /// GET /neighborhoods/cities: distinct cities, for filter dropdowns.
+    /// GET /neighborhoods/municipalities: distinct municipalities, for filter dropdowns.
     @Sendable
-    func cities(req: Request) async throws -> [String] {
-        let cities = try await Neighborhood.query(on: req.db).unique().all(\.$city)
-        return Array(Set(cities)).sorted()
-    }
-
-    /// GET /neighborhoods/top-rated?limit=
-    @Sendable
-    func topRated(req: Request) async throws -> [NeighborhoodResponse] {
-        let limit = min(max(req.query[Int.self, at: "limit"] ?? 6, 1), 50)
-        return try await Neighborhood.query(on: req.db)
-            .filter(\.$studentRating != nil)
-            .sort(\.$studentRating, .descending)
-            .sort(\.$name, .ascending)
-            .limit(limit)
-            .all()
-            .map { try NeighborhoodResponse($0) }
+    func municipalities(req: Request) async throws -> [String] {
+        let names = try await Neighborhood.query(on: req.db).unique().all(\.$municipality)
+        return Array(Set(names)).sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
     }
 
     /// GET /neighborhoods/nearby?lat=&lon=&radius=&excludeID=
     ///
-    /// A bounding box narrows candidates in SQL, then exact haversine distances
+    /// A bounding box narrows candidates in SQL (indexed), then exact haversine distances
     /// are computed in Swift and results are returned closest first.
     @Sendable
     func nearby(req: Request) async throws -> [NeighborhoodResponse] {
@@ -84,13 +72,14 @@ struct NeighborhoodController: RouteCollection {
         else {
             throw Abort(.badRequest, reason: "Query parameters 'lat' (-90...90) and 'lon' (-180...180) are required.")
         }
-        let radius = min(max(req.query[Double.self, at: "radius"] ?? 5, 0.1), 200)
+        let radius = min(max(req.query[Double.self, at: "radius"] ?? 3, 0.1), 50)
         let excludeID = req.query[String.self, at: "excludeID"].flatMap(UUID.init(uuidString:))
         let box = Geo.boundingBox(lat: lat, lon: lon, radiusKm: radius)
 
         let query = Neighborhood.query(on: req.db)
             .filter(\.$latitude >= box.minLat).filter(\.$latitude <= box.maxLat)
             .filter(\.$longitude >= box.minLon).filter(\.$longitude <= box.maxLon)
+            .limit(2_000)
         if let excludeID {
             query.filter(\.$id != excludeID)
         }
@@ -108,45 +97,21 @@ struct NeighborhoodController: RouteCollection {
         try await NeighborhoodResponse(find(req))
     }
 
+    /// PATCH /neighborhoods/:id (admin): editorial description only.
     @Sendable
-    func create(req: Request) async throws -> Response {
-        try NeighborhoodInput.validate(content: req)
-        let input = try req.content.decode(NeighborhoodInput.self)
-        let neighborhood = Neighborhood()
-        try input.apply(to: neighborhood)
-        try await save(neighborhood, on: req)
-        return try await NeighborhoodResponse(neighborhood).encodeResponse(status: .created, for: req)
-    }
-
-    @Sendable
-    func update(req: Request) async throws -> NeighborhoodResponse {
+    func updateEditorial(req: Request) async throws -> NeighborhoodResponse {
         let neighborhood = try await find(req)
-        try NeighborhoodInput.validate(content: req)
-        try req.content.decode(NeighborhoodInput.self).apply(to: neighborhood)
-        try await save(neighborhood, on: req)
+        try NeighborhoodEditorialInput.validate(content: req)
+        let input = try req.content.decode(NeighborhoodEditorialInput.self)
+        neighborhood.details = try input.description.optionalText("description", maxLength: 2000)
+        try await neighborhood.save(on: req.db)
         return try NeighborhoodResponse(neighborhood)
     }
-
-    @Sendable
-    func delete(req: Request) async throws -> HTTPStatus {
-        try await find(req).delete(on: req.db)
-        return .noContent
-    }
-
-    // MARK: - Helpers
 
     private func find(_ req: Request) async throws -> Neighborhood {
         guard let neighborhood = try await Neighborhood.find(req.uuidParameter("neighborhoodID"), on: req.db) else {
             throw Abort(.notFound, reason: "Neighborhood not found.")
         }
         return neighborhood
-    }
-
-    private func save(_ neighborhood: Neighborhood, on req: Request) async throws {
-        do {
-            try await neighborhood.save(on: req.db)
-        } catch let error as any DatabaseError where error.isConstraintFailure {
-            throw Abort(.conflict, reason: "A neighborhood with this name already exists in \(neighborhood.city).")
-        }
     }
 }

@@ -8,30 +8,66 @@ import { useI18n } from 'vue-i18n'
 import AsyncState from '@/components/AsyncState.vue'
 import NeighborhoodCard from '@/components/NeighborhoodCard.vue'
 import NeighborhoodMap, { type MapPoint } from '@/components/NeighborhoodMap.vue'
-import StarRating from '@/components/StarRating.vue'
 
 const props = defineProps<{ id: string }>()
 const router = useRouter()
 const { t } = useI18n()
-const { currency, decimal } = useFormat()
+const { currency, decimal, integer } = useFormat()
 
 const neighborhood = ref<Neighborhood | null>(null)
 const nearby = ref<Neighborhood[]>([])
 const loading = ref(true)
 const error = ref<string | null>(null)
 
-const toPoint = (n: Neighborhood): MapPoint => ({ id: n.id, name: n.name, subtitle: n.city, latitude: n.latitude, longitude: n.longitude })
+const toPoint = (n: Neighborhood): MapPoint => ({ id: n.id, name: n.name, subtitle: n.municipality, latitude: n.latitude, longitude: n.longitude })
 const center = computed(() => (neighborhood.value ? toPoint(neighborhood.value) : null))
 const others = computed(() => nearby.value.map(toPoint))
 
-const scores = computed(() => {
+interface Figure {
+  label: string
+  value: string
+}
+
+const pct = (value?: number) => (value == null ? null : `${value}%`)
+const km = (value?: number) => (value == null ? null : `${decimal(value)} ${t('common.km')}`)
+const present = (figures: { label: string; value: string | null }[]): Figure[] =>
+  figures.filter((f): f is Figure => f.value != null)
+
+const housing = computed(() => {
   const n = neighborhood.value
   if (!n) return []
-  return [
-    { label: t('neighborhoodDetail.studentRating'), value: n.studentRating },
-    { label: t('neighborhoodDetail.safety'), value: n.safetyRating },
-    { label: t('neighborhoodDetail.transport'), value: n.transportScore },
-  ].filter((s): s is { label: string; value: number } => s.value != null)
+  return present([
+    { label: t('neighborhoodDetail.homeValue'), value: n.averageHomeValue != null ? currency(n.averageHomeValue) : null },
+    { label: t('neighborhoodDetail.rentalHomes'), value: pct(n.rentalHomesPercentage) },
+    { label: t('neighborhoodDetail.ownerOccupied'), value: pct(n.ownerOccupiedPercentage) },
+  ])
+})
+
+const people = computed(() => {
+  const n = neighborhood.value
+  if (!n) return []
+  return present([
+    { label: t('neighborhoodDetail.population'), value: n.population != null ? integer(n.population) : null },
+    {
+      label: t('neighborhoodDetail.density'),
+      value: n.populationDensity != null ? `${integer(n.populationDensity)} ${t('neighborhoodDetail.densityUnit')}` : null,
+    },
+    { label: t('neighborhoodDetail.singleHouseholds'), value: pct(n.singlePersonHouseholdsPercentage) },
+    { label: t('neighborhoodDetail.age15to24'), value: pct(n.age15To24Percentage) },
+    { label: t('neighborhoodDetail.age25to44'), value: pct(n.age25To44Percentage) },
+  ])
+})
+
+const distances = computed(() => {
+  const n = neighborhood.value
+  if (!n) return []
+  return present([
+    { label: t('neighborhoodDetail.trainStation'), value: km(n.trainStationKm) },
+    { label: t('neighborhoodDetail.supermarket'), value: km(n.supermarketKm) },
+    { label: t('neighborhoodDetail.gp'), value: km(n.generalPractitionerKm) },
+    { label: t('neighborhoodDetail.primarySchool'), value: km(n.primarySchoolKm) },
+    { label: t('neighborhoodDetail.daycare'), value: km(n.daycareKm) },
+  ])
 })
 
 async function load() {
@@ -42,7 +78,7 @@ async function load() {
     neighborhood.value = await neighborhoodApi.get(props.id)
     document.title = `${neighborhood.value.name} · VerhuisVriend`
     nearby.value = await neighborhoodApi
-      .nearby(neighborhood.value.latitude, neighborhood.value.longitude, 15, neighborhood.value.id)
+      .nearby(neighborhood.value.latitude, neighborhood.value.longitude, 3, neighborhood.value.id)
       .catch(() => [])
   } catch (err) {
     neighborhood.value = null
@@ -63,10 +99,13 @@ watch(() => props.id, load, { immediate: true })
           <div class="container">
             <button type="button" class="btn btn-ghost btn-sm back" @click="router.back()">← {{ $t('neighborhoodDetail.back') }}</button>
             <h1>{{ neighborhood.name }}</h1>
-            <p class="city">{{ neighborhood.city }}, Nederland</p>
+            <p class="city">{{ neighborhood.municipality }} · <span class="text-muted">{{ neighborhood.code }}</span></p>
             <div class="row">
               <RouterLink :to="{ path: '/plan', query: { neighborhood: neighborhood.id } }" class="btn btn-primary">
                 {{ $t('neighborhoodDetail.planHere') }}
+              </RouterLink>
+              <RouterLink :to="{ path: '/companies', query: { city: neighborhood.municipality } }" class="btn btn-ghost">
+                {{ $t('neighborhoodDetail.moversHere') }}
               </RouterLink>
             </div>
           </div>
@@ -76,7 +115,7 @@ watch(() => props.id, load, { immediate: true })
           <div class="main stack">
             <section>
               <h2 class="panel-title">{{ $t('neighborhoodDetail.location') }}</h2>
-              <NeighborhoodMap :center="center" :others="others" :zoom="13" @select="router.push(`/neighborhoods/${$event}`)" />
+              <NeighborhoodMap :center="center" :others="others" :zoom="14" @select="router.push(`/neighborhoods/${$event}`)" />
             </section>
 
             <section v-if="neighborhood.description" class="card">
@@ -84,40 +123,41 @@ watch(() => props.id, load, { immediate: true })
               <p>{{ neighborhood.description }}</p>
             </section>
 
-            <section v-if="neighborhood.amenities.length || neighborhood.tags.length" class="card stack">
-              <div v-if="neighborhood.amenities.length">
-                <h2 class="panel-title">{{ $t('neighborhoodDetail.amenities') }}</h2>
-                <div class="tag-list">
-                  <span v-for="a in neighborhood.amenities" :key="a" class="badge">{{ a }}</span>
+            <section v-if="housing.length" class="card stack">
+              <h2 class="panel-title">{{ $t('neighborhoodDetail.housing') }}</h2>
+              <div class="figure-grid">
+                <div v-for="f in housing" :key="f.label" class="figure">
+                  <span class="figure-label">{{ f.label }}</span>
+                  <span class="figure-value">{{ f.value }}</span>
                 </div>
               </div>
-              <div v-if="neighborhood.tags.length">
-                <h2 class="panel-title">{{ $t('neighborhoodDetail.tags') }}</h2>
-                <div class="tag-list">
-                  <span v-for="tag in neighborhood.tags" :key="tag" class="badge badge-primary">{{ tag }}</span>
+            </section>
+
+            <section v-if="people.length" class="card stack">
+              <h2 class="panel-title">{{ $t('neighborhoodDetail.people') }}</h2>
+              <div class="figure-grid">
+                <div v-for="f in people" :key="f.label" class="figure">
+                  <span class="figure-label">{{ f.label }}</span>
+                  <span class="figure-value">{{ f.value }}</span>
                 </div>
               </div>
             </section>
           </div>
 
           <aside class="side stack">
-            <div v-if="neighborhood.averageRent != null" class="card">
-              <p class="text-small">{{ $t('neighborhoodDetail.averageRent') }}</p>
-              <p class="big">{{ currency(neighborhood.averageRent) }}<span class="text-muted text-small">{{ $t('common.perMonth') }}</span></p>
+            <div v-if="distances.length" class="card stack">
+              <h2 class="panel-title">{{ $t('neighborhoodDetail.distances') }}</h2>
+              <dl class="distances">
+                <template v-for="f in distances" :key="f.label">
+                  <dt>{{ f.label }}</dt>
+                  <dd>{{ f.value }}</dd>
+                </template>
+              </dl>
             </div>
-            <div v-if="neighborhood.universityDistance != null" class="card">
-              <p class="text-small">{{ $t('neighborhoodDetail.universityDistance') }}</p>
-              <p class="big">{{ decimal(neighborhood.universityDistance) }} <span class="text-muted text-small">{{ $t('common.km') }}</span></p>
-            </div>
-            <div v-if="scores.length" class="card stack">
-              <div v-for="score in scores" :key="score.label" class="score">
-                <span class="text-small">{{ score.label }}</span>
-                <span class="row">
-                  <StarRating :value="score.value" />
-                  <strong>{{ decimal(score.value) }}</strong>
-                </span>
-              </div>
-            </div>
+            <p class="text-small text-muted">
+              {{ $t('neighborhoodDetail.source', { source: neighborhood.dataSource }) }}
+              <RouterLink to="/legal/attributions">{{ $t('footer.attributions') }}</RouterLink>
+            </p>
           </aside>
         </div>
 
@@ -162,17 +202,16 @@ watch(() => props.id, load, { immediate: true })
   gap: var(--space-xl);
 }
 
-.big {
-  font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text);
+.distances {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-xs) var(--space-md);
 }
 
-.score {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-sm);
+.distances dd {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  text-align: right;
 }
 
 @media (min-width: 960px) {

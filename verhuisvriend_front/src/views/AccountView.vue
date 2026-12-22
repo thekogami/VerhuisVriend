@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { onMounted, reactive, ref } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { accountApi } from '@/services/api'
+import { accountApi, companyApi, type Company } from '@/services/api'
 import { getErrorMessage } from '@/services/http'
 import { setLocale, SUPPORTED_LOCALES } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
 import { useFormat } from '@/composables/useFormat'
+import CompanyBadges from '@/components/CompanyBadges.vue'
 
 const auth = useAuthStore()
 const toast = useToastStore()
@@ -24,7 +25,37 @@ const profile = reactive({
 })
 const passwords = reactive({ currentPassword: '', newPassword: '' })
 const deletePassword = ref('')
-const busy = ref<'profile' | 'password' | 'sessions' | 'delete' | null>(null)
+const busy = ref<'profile' | 'password' | 'sessions' | 'export' | 'delete' | null>(null)
+const myCompanies = ref<Company[]>([])
+
+onMounted(async () => {
+  try {
+    myCompanies.value = await companyApi.mine()
+  } catch {
+    /* optional section */
+  }
+})
+
+/** GDPR Art. 15/20: download everything we store about the user as a JSON file. */
+async function exportData() {
+  busy.value = 'export'
+  try {
+    const blob = await accountApi.exportData()
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `verhuisvriend-export-${new Date().toISOString().slice(0, 10)}.json`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+    toast.success(t('account.exported'))
+  } catch (err) {
+    toast.error(getErrorMessage(err))
+  } finally {
+    busy.value = null
+  }
+}
 
 async function saveProfile() {
   busy.value = 'profile'
@@ -140,6 +171,25 @@ async function deleteAccount() {
       </div>
     </section>
 
+    <section v-if="myCompanies.length" class="card stack">
+      <h2 class="panel-title">{{ $t('account.myCompanies') }}</h2>
+      <RouterLink v-for="c in myCompanies" :key="c.id" :to="`/companies/${c.id}`" class="company-row">
+        <strong>{{ c.name }}</strong>
+        <CompanyBadges :company="c" />
+      </RouterLink>
+    </section>
+
+    <section class="card stack">
+      <h2 class="panel-title">{{ $t('account.dataTitle') }}</h2>
+      <p>{{ $t('account.dataText') }}</p>
+      <div>
+        <button type="button" class="btn btn-secondary" :disabled="busy === 'export'" @click="exportData">{{ $t('account.exportButton') }}</button>
+      </div>
+      <p class="text-small text-muted">
+        <RouterLink to="/legal/privacy">{{ $t('footer.privacy') }}</RouterLink>
+      </p>
+    </section>
+
     <form class="card form danger" @submit.prevent="deleteAccount">
       <h2 class="panel-title">{{ $t('account.dangerZone') }}</h2>
       <p>{{ $t('account.deleteText') }}</p>
@@ -155,6 +205,15 @@ async function deleteAccount() {
 </template>
 
 <style scoped>
+.company-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  color: var(--color-text);
+}
+
 .danger {
   border-color: rgba(255, 69, 58, 0.4);
 }

@@ -51,6 +51,7 @@ async function handleLogout() {
           {{ t('nav.signIn') }}
         </RouterLink>
         <template v-else>
+          <RouterLink v-if="auth.isAdmin" to="/admin" class="btn btn-ghost btn-sm">{{ t('nav.admin') }}</RouterLink>
           <RouterLink to="/dashboard" class="btn btn-secondary btn-sm">{{ t('nav.dashboard') }}</RouterLink>
           <RouterLink to="/account" class="icon-btn" :aria-label="t('nav.account')" :title="t('nav.account')">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -83,6 +84,7 @@ async function handleLogout() {
         <template v-if="auth.isAuthenticated">
           <RouterLink to="/dashboard">{{ t('nav.dashboard') }}</RouterLink>
           <RouterLink to="/account">{{ t('nav.account') }}</RouterLink>
+          <RouterLink v-if="auth.isAdmin" to="/admin">{{ t('nav.admin') }}</RouterLink>
         </template>
         <div class="mobile-footer">
           <LanguageSelector />

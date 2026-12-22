@@ -10,7 +10,8 @@
     "logout": "Sair",
     "toggleMenu": "Abrir/fechar menu",
     "language": "Idioma",
-    "skipToContent": "Pular para o conteúdo"
+    "skipToContent": "Pular para o conteúdo",
+    "admin": "Moderação"
   },
   "common": {
     "loading": "Carregando…",
@@ -32,7 +33,8 @@
     "next": "Próxima",
     "pageOf": "Página {page} de {total}",
     "confirmDelete": "Tem certeza? Esta ação não pode ser desfeita.",
-    "results": "{count} resultado | {count} resultados"
+    "results": "{count} resultado | {count} resultados",
+    "change": "Alterar"
   },
   "errors": {
     "generic": "Algo deu errado. Tente novamente.",
@@ -45,19 +47,21 @@
   "home": {
     "hero": {
       "title": "Mudança sem complicação.",
-      "subtitle": "Encontre o bairro ideal, compare empresas de mudança e planeje cada etapa da sua mudança na Holanda.",
+      "subtitle": "Compare todos os bairros da Holanda com estatísticas oficiais, encontre empresas de mudança reais e planeje cada etapa da sua mudança.",
       "explore": "Explorar bairros",
       "plan": "Planejar minha mudança"
     },
     "stats": {
       "neighborhoods": "Bairros",
-      "cities": "Cidades universitárias",
-      "companies": "Empresas de mudança"
+      "companies": "Empresas de mudança",
+      "label": "Números-chave",
+      "municipalities": "Municípios"
     },
     "neighborhoods": {
-      "title": "Melhores bairros para estudantes",
-      "subtitle": "Avaliados por aluguel, segurança, transporte e vida estudantil",
-      "viewAll": "Ver todos os bairros"
+      "title": "Perto da estação de trem",
+      "subtitle": "Bairros com a menor distância média até uma estação, com base em dados do CBS",
+      "viewAll": "Ver todos os bairros",
+      "empty": "Ainda não foram importados dados de bairros."
     },
     "features": {
       "title": "Tudo o que você precisa",
@@ -67,20 +71,20 @@
         "description": "Explore os bairros no mapa e descubra o que há por perto."
       },
       "companies": {
-        "title": "Empresas avaliadas",
-        "description": "Compare empresas de mudança avaliadas por estudantes como você."
+        "title": "Empresas reais",
+        "description": "Empresas de mudança do OpenStreetMap e das próprias empresas, avaliadas por quem se mudou com elas."
       },
       "planning": {
         "title": "Checklist inteligente",
         "description": "Receba um checklist de mudança holandês com prazos, do aviso ao senhorio até o registro na gemeente."
       },
       "budget": {
-        "title": "Cabe no bolso",
-        "description": "Filtre bairros pelo aluguel e acompanhe o orçamento da mudança."
+        "title": "Dados oficiais",
+        "description": "Valor dos imóveis, proporção de aluguel e distância até estações, mercados e escolas, do instituto de estatística holandês (CBS)."
       },
       "multilingual": {
         "title": "Multilíngue",
-        "description": "Disponível em seis idiomas para estudantes internacionais."
+        "description": "Disponível em seis idiomas para quem se muda para a Holanda ou dentro dela."
       },
       "secure": {
         "title": "Privado e seguro",
@@ -95,43 +99,57 @@
   },
   "neighborhoods": {
     "title": "Encontre seu bairro",
-    "subtitle": "Descubra bairros amigáveis para estudantes em toda a Holanda",
+    "subtitle": "Estatísticas oficiais de todos os bairros da Holanda",
     "filters": {
       "search": "Buscar",
-      "searchPlaceholder": "Nome ou cidade",
-      "city": "Cidade",
-      "allCities": "Todas as cidades",
-      "maxRent": "Aluguel máx. (€)",
-      "minRating": "Nota mín.",
-      "any": "Qualquer",
+      "searchPlaceholder": "Bairro, município ou código",
       "sort": "Ordenar por",
-      "sortRating": "Mais bem avaliados",
-      "sortRent": "Menor aluguel",
       "sortName": "Nome",
-      "clear": "Limpar filtros"
+      "clear": "Limpar filtros",
+      "municipality": "Município",
+      "allMunicipalities": "Todos os municípios",
+      "maxHomeValue": "Valor médio máx. do imóvel (€)",
+      "maxStationKm": "Máx. km até uma estação",
+      "sortPopulation": "Mais habitantes",
+      "sortHomeValue": "Menor valor de imóvel",
+      "sortStation": "Mais perto de uma estação"
     },
-    "empty": "Nenhum bairro corresponde aos filtros."
+    "empty": "Nenhum bairro corresponde aos filtros.",
+    "attribution": "Fonte: CBS — Kerncijfers wijken en buurten, via PDOK (CC BY 4.0)."
   },
   "neighborhoodDetail": {
     "back": "Voltar",
     "location": "Localização",
     "about": "Sobre",
-    "averageRent": "Aluguel médio",
-    "studentRating": "Nota dos estudantes",
-    "safety": "Segurança",
-    "transport": "Transporte público",
-    "universityDistance": "Distância da universidade",
-    "amenities": "Comodidades",
-    "tags": "Características",
     "nearby": "Bairros próximos",
     "notFound": "Este bairro não existe (mais).",
     "backToList": "Voltar para os bairros",
     "planHere": "Planejar mudança para cá",
-    "away": "a {distance} km"
+    "away": "a {distance} km",
+    "housing": "Moradia",
+    "people": "Moradores",
+    "homeValue": "Valor médio dos imóveis (WOZ)",
+    "rentalHomes": "Imóveis alugados",
+    "ownerOccupied": "Imóveis próprios",
+    "population": "Habitantes",
+    "density": "Densidade populacional",
+    "densityUnit": "por km²",
+    "singleHouseholds": "Domicílios de uma pessoa",
+    "age15to24": "15–24 anos",
+    "age25to44": "25–44 anos",
+    "distances": "Distância média até",
+    "trainStation": "Estação de trem",
+    "supermarket": "Supermercado grande",
+    "gp": "Clínica geral (huisarts)",
+    "primarySchool": "Escola primária",
+    "daycare": "Creche",
+    "source": "Fonte: {source}.",
+    "rentalShare": "{pct}% de imóveis alugados",
+    "moversHere": "Empresas de mudança na região"
   },
   "companies": {
     "title": "Empresas de mudança",
-    "subtitle": "Compare empresas e leia avaliações de outros estudantes",
+    "subtitle": "Empresas de mudança reais na Holanda. Os anúncios verificados são gerenciados pela própria empresa.",
     "filters": {
       "search": "Buscar",
       "searchPlaceholder": "Empresa ou serviço",
@@ -141,7 +159,8 @@
       "sort": "Ordenar por",
       "sortRating": "Mais bem avaliadas",
       "sortPrice": "Menor preço",
-      "sortName": "Nome"
+      "sortName": "Nome",
+      "verifiedOnly": "Só verificadas"
     },
     "from": "A partir de {price}",
     "reviews": "Nenhuma avaliação | {count} avaliação | {count} avaliações",
@@ -150,7 +169,15 @@
     "languages": "Idiomas",
     "viewDetails": "Ver detalhes",
     "empty": "Nenhuma empresa corresponde aos filtros.",
-    "demoNotice": "Dados de demonstração: estas empresas são fictícias."
+    "suggest": "Sugerir uma empresa",
+    "verified": "Verificada",
+    "verifiedHint": "A empresa confirmou este anúncio com o número KvK.",
+    "unverified": "Não verificada",
+    "unverifiedHint": "Ainda não confirmada pela empresa. Os dados podem estar desatualizados.",
+    "statusPending": "Aguardando moderação",
+    "statusRejected": "Rejeitada",
+    "managedByYou": "Gerenciada por você",
+    "osmAttribution": "Anúncios importados: © colaboradores do OpenStreetMap (ODbL)."
   },
   "companyDetail": {
     "contact": "Contato",
@@ -170,13 +197,43 @@
     "reviewDeleted": "Sua avaliação foi excluída.",
     "notFound": "Esta empresa não existe (mais).",
     "backToList": "Voltar para as empresas",
-    "you": "você"
+    "you": "você",
+    "verifiedMove": "Mudança verificada",
+    "verifiedMoveHint": "O autor concluiu uma mudança com esta empresa no planejador do VerhuisVriend.",
+    "reviewHint": "Seja honesto e objetivo e não inclua dados pessoais. As avaliações seguem nossa política de avaliações.",
+    "reviewPolicy": "Como funcionam as avaliações",
+    "report": "Denunciar",
+    "reportTitle": "Denunciar esta avaliação",
+    "reportReason": "Motivo",
+    "reportDetails": "Detalhes",
+    "reportSubmit": "Enviar denúncia",
+    "reportSent": "Obrigado. Um moderador vai analisar.",
+    "reasons": {
+      "fake": "Falsa ou não baseada em experiência real",
+      "offensive": "Ofensiva ou discriminatória",
+      "spam": "Spam ou propaganda",
+      "conflict_of_interest": "Escrita pela empresa ou por um concorrente",
+      "personal_data": "Contém dados pessoais",
+      "other": "Outro motivo"
+    },
+    "claimTitle": "Esta empresa é sua?",
+    "claimText": "Reivindique este anúncio para mantê-lo atualizado e ganhar o selo Verificada. Conferimos seu número KvK no registro da Câmara de Comércio antes de aprovar.",
+    "claimButton": "Reivindicar este anúncio",
+    "claimSubmit": "Enviar reivindicação",
+    "claimSent": "Reivindicação recebida. Um moderador vai analisar.",
+    "jobTitle": "Seu cargo na empresa",
+    "claimMessage": "Mensagem para o moderador",
+    "editListing": "Editar anúncio",
+    "listingSaved": "Anúncio salvo.",
+    "pendingNotice": "Este anúncio aguarda moderação e só está visível para você.",
+    "unverifiedOsmNotice": "Este anúncio vem do OpenStreetMap e não foi confirmado pela empresa. Os contatos podem estar desatualizados.",
+    "unverifiedNotice": "Este anúncio ainda não foi confirmado pela empresa."
   },
   "auth": {
     "welcomeBack": "Bem-vindo de volta",
     "createAccount": "Criar conta",
     "signInSubtitle": "Entre para continuar planejando sua mudança",
-    "registerSubtitle": "Junte-se a estudantes que estão encontrando o lar ideal",
+    "registerSubtitle": "Junte-se a quem está encontrando um novo lar na Holanda",
     "name": "Nome completo",
     "email": "E-mail",
     "password": "Senha",
@@ -192,7 +249,11 @@
     "hidePassword": "Ocultar senha",
     "signedIn": "Bem-vindo de volta, {name}!",
     "registered": "Sua conta foi criada. Bem-vindo, {name}!",
-    "signedOut": "Você saiu da sua conta."
+    "signedOut": "Você saiu da sua conta.",
+    "acceptTerms": "Concordo com os {terms} e li a {privacy}.",
+    "termsLink": "Termos de Uso",
+    "privacyLink": "Política de Privacidade",
+    "mustAcceptTerms": "Aceite os Termos de Uso para criar uma conta."
   },
   "dashboard": {
     "welcome": "Bem-vindo de volta, {name}!",
@@ -266,7 +327,9 @@
       "none": "Ainda não decidido",
       "generateChecklist": "Gerar o checklist recomendado",
       "create": "Criar plano",
-      "created": "Seu plano de mudança está pronto!"
+      "created": "Seu plano de mudança está pronto!",
+      "searchNeighborhood": "Busque um bairro ou município",
+      "searchCompany": "Busque uma empresa de mudança"
     },
     "status": {
       "planning": "Planejando",
@@ -339,11 +402,16 @@
     "sessionsText": "Entrou em um dispositivo compartilhado ou perdido? Encerre todas as sessões.",
     "logoutAll": "Sair de todos os dispositivos",
     "dangerZone": "Zona de perigo",
-    "deleteText": "Excluir permanentemente sua conta, mudanças, tarefas, notas e avaliações.",
+    "deleteText": "Exclua permanentemente sua conta, mudanças, tarefas, notas, avaliações e reivindicações.",
     "deleteAccount": "Excluir conta",
     "deleteConfirmLabel": "Digite sua senha para confirmar",
     "accountDeleted": "Sua conta foi excluída.",
-    "memberSince": "Membro desde {date}"
+    "memberSince": "Membro desde {date}",
+    "dataTitle": "Seus dados",
+    "dataText": "Baixe uma cópia de todos os dados pessoais que guardamos sobre você, em formato legível por máquina (JSON).",
+    "exportButton": "Baixar meus dados",
+    "exported": "Seus dados foram baixados.",
+    "myCompanies": "Meus anúncios de empresa"
   },
   "notFound": {
     "title": "Página não encontrada",
@@ -351,7 +419,7 @@
     "home": "Ir para o início"
   },
   "footer": {
-    "tagline": "Mudança sem complicação para estudantes na Holanda.",
+    "tagline": "Mudança simplificada na Holanda.",
     "product": "Produto",
     "resources": "Recursos",
     "neighborhoods": "Bairros",
@@ -359,6 +427,61 @@
     "planMove": "Planejar mudança",
     "github": "GitHub",
     "apiDocs": "Documentação da API",
-    "copyright": "Feito com Swift, Vapor e Vue."
+    "copyright": "Feito com Swift, Vapor e Vue.",
+    "legal": "Jurídico",
+    "privacy": "Política de Privacidade",
+    "terms": "Termos de Uso",
+    "reviewPolicy": "Como funcionam as avaliações",
+    "imprint": "Aviso legal",
+    "attributions": "Fontes de dados e licenças",
+    "dataAttribution": "Estatísticas: CBS (CC BY 4.0) · Mapas e dados de empresas: © colaboradores do OpenStreetMap (ODbL)"
+  },
+  "companyForm": {
+    "suggestTitle": "Sugerir uma empresa de mudança",
+    "suggestText": "Conhece uma empresa de mudança que não está aqui? Adicione e um moderador vai publicá-la após uma verificação rápida.",
+    "name": "Nome da empresa",
+    "description": "Descrição",
+    "website": "Site",
+    "kvkNumber": "Número KvK",
+    "email": "E-mail",
+    "phone": "Telefone",
+    "address": "Rua e número",
+    "postcode": "CEP (postcode)",
+    "city": "Cidade",
+    "serviceAreas": "Áreas atendidas",
+    "services": "Serviços oferecidos",
+    "languages": "Idiomas falados",
+    "startingPrice": "Preço inicial (€)",
+    "listHint": "Separe vários valores com vírgulas.",
+    "submit": "Enviar para análise",
+    "submitted": "Obrigado! Sua sugestão aparecerá após a moderação."
+  },
+  "admin": {
+    "title": "Moderação",
+    "subtitle": "Analise reivindicações, novos anúncios e avaliações denunciadas.",
+    "tabs": {
+      "claims": "Reivindicações",
+      "companies": "Novos anúncios",
+      "reports": "Avaliações denunciadas"
+    },
+    "empty": "Nada para analisar. 🎉",
+    "approve": "Aprovar",
+    "reject": "Rejeitar",
+    "dismiss": "Manter avaliação",
+    "hideReview": "Ocultar avaliação",
+    "done": "Salvo.",
+    "claimant": "Solicitante",
+    "checkKvk": "Conferir no registro KvK",
+    "viewCompany": "Ver empresa",
+    "sources": {
+      "osm": "OpenStreetMap",
+      "submission": "Sugestão de usuário",
+      "admin": "Administrador"
+    }
+  },
+  "legal": {
+    "englishOnly": "Os documentos jurídicos estão disponíveis apenas em inglês.",
+    "lastUpdated": "Última atualização: {date}",
+    "draftNotice": "Rascunho: os dados jurídicos do responsável ainda não foram preenchidos."
   }
 }

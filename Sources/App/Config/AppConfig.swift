@@ -22,6 +22,11 @@ struct AppConfig: Sendable {
     /// Optional bootstrap admin account, created or promoted on boot when both are set.
     var adminEmail: String?
     var adminPassword: String?
+    /// Version of the Terms of Service / Privacy Policy that new users accept. Bump it (and
+    /// the date shown in the web client) whenever the legal texts change materially.
+    var termsVersion: String
+    /// Company submissions, claims and review reports: max requests per IP per hour.
+    var submissionRateLimit: Int
 
     static func load(for environment: Environment) -> AppConfig {
         let origins = Environment.get("CORS_ALLOWED_ORIGINS")?
@@ -39,7 +44,9 @@ struct AppConfig: Sendable {
             apiRateLimitWindow: 60,
             autoMigrate: Environment.get("AUTO_MIGRATE").map { ["1", "true", "yes"].contains($0.lowercased()) } ?? false,
             adminEmail: nonBlank(Environment.get("ADMIN_EMAIL")),
-            adminPassword: nonBlank(Environment.get("ADMIN_PASSWORD"))
+            adminPassword: nonBlank(Environment.get("ADMIN_PASSWORD")),
+            termsVersion: nonBlank(Environment.get("TERMS_VERSION")) ?? "2026-12-22",
+            submissionRateLimit: Environment.get("SUBMISSION_RATE_LIMIT").flatMap(Int.init) ?? (environment == .testing ? 1_000 : 20)
         )
     }
 

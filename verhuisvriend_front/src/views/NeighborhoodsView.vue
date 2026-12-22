@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { neighborhoodApi, type Neighborhood, type NeighborhoodQuery } from '@/services/api'
+import { neighborhoodApi, type Neighborhood, type NeighborhoodQuery, type NeighborhoodSort } from '@/services/api'
 import { getErrorMessage } from '@/services/http'
 import AsyncState from '@/components/AsyncState.vue'
 import NeighborhoodCard from '@/components/NeighborhoodCard.vue'
@@ -11,30 +11,33 @@ const route = useRoute()
 const router = useRouter()
 
 const neighborhoods = ref<Neighborhood[]>([])
-const cities = ref<string[]>([])
+const municipalities = ref<string[]>([])
 const total = ref(0)
 const pageCount = ref(0)
 const loading = ref(true)
 const error = ref<string | null>(null)
 
+const numberOrNull = (value: unknown) => (value != null && value !== '' && Number.isFinite(Number(value)) ? Number(value) : null)
+
 // Filters live in the URL so results are shareable and survive reloads / back navigation.
 const filters = reactive({
   q: String(route.query.q ?? ''),
-  city: String(route.query.city ?? ''),
-  maxRent: route.query.maxRent ? Number(route.query.maxRent) : (null as number | null),
-  minRating: route.query.minRating ? Number(route.query.minRating) : (null as number | null),
-  sort: (route.query.sort as NeighborhoodQuery['sort']) ?? 'rating',
+  municipality: String(route.query.municipality ?? ''),
+  maxHomeValue: numberOrNull(route.query.maxHomeValue),
+  maxStationKm: numberOrNull(route.query.maxStationKm),
+  sort: (route.query.sort as NeighborhoodSort) ?? 'name',
   page: Number(route.query.page ?? 1) || 1,
 })
 
-const hasFilters = computed(() => Boolean(filters.q || filters.city || filters.maxRent || filters.minRating))
+const hasFilters = computed(() => Boolean(filters.q || filters.municipality || filters.maxHomeValue || filters.maxStationKm))
+const positive = (value: number | null) => (typeof value === 'number' && value > 0 ? value : undefined)
 
 function toQuery(): NeighborhoodQuery {
   return {
     q: filters.q.trim() || undefined,
-    city: filters.city || undefined,
-    maxRent: typeof filters.maxRent === 'number' && filters.maxRent > 0 ? filters.maxRent : undefined,
-    minRating: filters.minRating ?? undefined,
+    municipality: filters.municipality || undefined,
+    maxHomeValue: positive(filters.maxHomeValue),
+    maxStationKm: positive(filters.maxStationKm),
     sort: filters.sort,
     page: filters.page,
     per: 12,
@@ -70,22 +73,28 @@ watch(
     }
     const { page, per, ...rest } = toQuery()
     void per
-    router.replace({ query: { ...rest, page: page && page > 1 ? String(page) : undefined } })
+    router.replace({
+      query: {
+        ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)])),
+        page: page && page > 1 ? String(page) : undefined,
+      },
+    })
     window.clearTimeout(debounce)
-    debounce = window.setTimeout(load, next.q !== prev?.q ? 300 : 0)
+    const typing = next.q !== prev?.q || next.maxHomeValue !== prev?.maxHomeValue || next.maxStationKm !== prev?.maxStationKm
+    debounce = window.setTimeout(load, typing ? 300 : 0)
   },
 )
 
 function clearFilters() {
-  Object.assign(filters, { q: '', city: '', maxRent: null, minRating: null, sort: 'rating', page: 1 })
+  Object.assign(filters, { q: '', municipality: '', maxHomeValue: null, maxStationKm: null, sort: 'name', page: 1 })
 }
 
 onMounted(async () => {
   void load()
   try {
-    cities.value = await neighborhoodApi.cities()
+    municipalities.value = await neighborhoodApi.municipalities()
   } catch {
-    /* the city filter simply stays empty */
+    /* the municipality filter simply stays empty */
   }
 })
 </script>
@@ -106,29 +115,27 @@ onMounted(async () => {
           <input id="q" v-model="filters.q" class="input" type="search" :placeholder="$t('neighborhoods.filters.searchPlaceholder')" maxlength="100" />
         </div>
         <div class="field">
-          <label for="city">{{ $t('neighborhoods.filters.city') }}</label>
-          <select id="city" v-model="filters.city" class="input">
-            <option value="">{{ $t('neighborhoods.filters.allCities') }}</option>
-            <option v-for="city in cities" :key="city" :value="city">{{ city }}</option>
+          <label for="municipality">{{ $t('neighborhoods.filters.municipality') }}</label>
+          <select id="municipality" v-model="filters.municipality" class="input">
+            <option value="">{{ $t('neighborhoods.filters.allMunicipalities') }}</option>
+            <option v-for="m in municipalities" :key="m" :value="m">{{ m }}</option>
           </select>
         </div>
         <div class="field">
-          <label for="maxRent">{{ $t('neighborhoods.filters.maxRent') }}</label>
-          <input id="maxRent" v-model.number="filters.maxRent" class="input" type="number" min="0" step="50" placeholder="800" />
+          <label for="maxHomeValue">{{ $t('neighborhoods.filters.maxHomeValue') }}</label>
+          <input id="maxHomeValue" v-model.number="filters.maxHomeValue" class="input" type="number" min="0" step="25000" placeholder="400000" />
         </div>
         <div class="field">
-          <label for="minRating">{{ $t('neighborhoods.filters.minRating') }}</label>
-          <select id="minRating" v-model="filters.minRating" class="input">
-            <option :value="null">{{ $t('neighborhoods.filters.any') }}</option>
-            <option v-for="r in [3, 3.5, 4, 4.5]" :key="r" :value="r">{{ r }}+ ★</option>
-          </select>
+          <label for="maxStationKm">{{ $t('neighborhoods.filters.maxStationKm') }}</label>
+          <input id="maxStationKm" v-model.number="filters.maxStationKm" class="input" type="number" min="0" step="0.5" placeholder="2" />
         </div>
         <div class="field">
           <label for="sort">{{ $t('neighborhoods.filters.sort') }}</label>
           <select id="sort" v-model="filters.sort" class="input">
-            <option value="rating">{{ $t('neighborhoods.filters.sortRating') }}</option>
-            <option value="rent">{{ $t('neighborhoods.filters.sortRent') }}</option>
             <option value="name">{{ $t('neighborhoods.filters.sortName') }}</option>
+            <option value="population">{{ $t('neighborhoods.filters.sortPopulation') }}</option>
+            <option value="homeValue">{{ $t('neighborhoods.filters.sortHomeValue') }}</option>
+            <option value="station">{{ $t('neighborhoods.filters.sortStation') }}</option>
           </select>
         </div>
         <button v-if="hasFilters" type="button" class="btn btn-ghost" @click="clearFilters">{{ $t('neighborhoods.filters.clear') }}</button>
@@ -147,6 +154,7 @@ onMounted(async () => {
           </div>
           <PaginationBar :page="filters.page" :page-count="pageCount" @change="filters.page = $event" />
         </AsyncState>
+        <p class="text-small text-muted attribution">{{ $t('neighborhoods.attribution') }}</p>
       </div>
     </section>
   </div>
@@ -180,6 +188,11 @@ onMounted(async () => {
 
 .results {
   margin-bottom: var(--space-md);
+}
+
+.attribution {
+  margin-top: var(--space-xl);
+  text-align: center;
 }
 
 .section {

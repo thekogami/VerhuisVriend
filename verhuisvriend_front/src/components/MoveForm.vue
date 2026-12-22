@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
-import { companyApi, MOVE_STATUSES, neighborhoodApi, type Company, type Move, type MoveInput, type Neighborhood } from '@/services/api'
+import { reactive } from 'vue'
+import { companyApi, MOVE_STATUSES, neighborhoodApi, type Move, type MoveInput } from '@/services/api'
+import SearchSelect, { type SearchOption } from './SearchSelect.vue'
 import { fromApiDate, toApiDate, todayInputValue } from '@/utils/dates'
 
 const props = defineProps<{ initial?: Move | null; submitting?: boolean; presetNeighborhoodId?: string }>()
@@ -19,15 +20,19 @@ const form = reactive({
   generateChecklist: true,
 })
 
-const companies = ref<Company[]>([])
-const neighborhoods = ref<Neighborhood[]>([])
-
-onMounted(async () => {
-  // Options are a convenience; the form still works if they fail to load.
-  const [c, n] = await Promise.allSettled([companyApi.list({ sort: 'name' }), neighborhoodApi.list({ sort: 'name', per: 50 })])
-  if (c.status === 'fulfilled') companies.value = c.value
-  if (n.status === 'fulfilled') neighborhoods.value = n.value.items
-})
+// Both catalogues are large (thousands of districts, hundreds of companies): search server-side.
+const searchNeighborhoods = async (q: string): Promise<SearchOption[]> =>
+  (await neighborhoodApi.list({ q: q || undefined, sort: 'name', per: 8 })).items.map((n) => ({ id: n.id, label: n.name, detail: n.municipality }))
+const resolveNeighborhood = async (id: string): Promise<SearchOption> => {
+  const n = await neighborhoodApi.get(id)
+  return { id: n.id, label: n.name, detail: n.municipality }
+}
+const searchCompanies = async (q: string): Promise<SearchOption[]> =>
+  (await companyApi.list({ q: q || undefined, sort: 'name', per: 8 })).items.map((c) => ({ id: c.id, label: c.name, detail: c.city }))
+const resolveCompany = async (id: string): Promise<SearchOption> => {
+  const c = await companyApi.get(id)
+  return { id: c.id, label: c.name, detail: c.city }
+}
 
 function submit() {
   emit('submit', {
@@ -76,18 +81,18 @@ function submit() {
 
     <div class="form-row">
       <div class="field">
-        <label for="move-neighborhood">{{ $t('plan.form.neighborhood') }}</label>
-        <select id="move-neighborhood" v-model="form.neighborhoodID" class="input">
-          <option value="">{{ $t('plan.form.none') }}</option>
-          <option v-for="n in neighborhoods" :key="n.id" :value="n.id">{{ n.name }} · {{ n.city }}</option>
-        </select>
+        <label for="move-neighborhood">{{ $t('plan.form.neighborhood') }} <span class="text-muted">({{ $t('common.optional') }})</span></label>
+        <SearchSelect
+          id="move-neighborhood"
+          v-model="form.neighborhoodID"
+          :placeholder="$t('plan.form.searchNeighborhood')"
+          :search="searchNeighborhoods"
+          :resolve="resolveNeighborhood"
+        />
       </div>
       <div class="field">
-        <label for="move-company">{{ $t('plan.form.company') }}</label>
-        <select id="move-company" v-model="form.companyID" class="input">
-          <option value="">{{ $t('plan.form.none') }}</option>
-          <option v-for="c in companies" :key="c.id" :value="c.id">{{ c.name }}</option>
-        </select>
+        <label for="move-company">{{ $t('plan.form.company') }} <span class="text-muted">({{ $t('common.optional') }})</span></label>
+        <SearchSelect id="move-company" v-model="form.companyID" :placeholder="$t('plan.form.searchCompany')" :search="searchCompanies" :resolve="resolveCompany" />
       </div>
     </div>
 
