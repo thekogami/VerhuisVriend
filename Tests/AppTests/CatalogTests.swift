@@ -141,7 +141,7 @@ extension APITests {
         func companyFilters() async throws {
             try await withApp { app in
                 try await Fixtures.company("Groningen Verhuizingen", city: "Groningen", languages: ["Dutch", "German"], on: app.db)
-                try await Fixtures.company("Noord Movers", areas: ["Groningen", "Assen"], languages: ["Dutch", "English"], on: app.db)
+                try await Fixtures.company("Noord Movers", languages: ["Dutch", "English"], areas: ["Groningen", "Assen"], on: app.db)
                 try await Fixtures.company("Utrecht Moves", city: "Utrecht", languages: ["English"], on: app.db)
                 let hidden = try await Fixtures.company("Pending Movers", city: "Groningen", status: .pending, on: app.db)
 
