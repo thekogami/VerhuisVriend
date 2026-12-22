@@ -1,170 +1,364 @@
 {
   "nav": {
-    "home": "Startseite",
-    "neighborhoods": "Stadtteile",
-    "companies": "Unternehmen",
-    "planMove": "Umzug Planen",
+    "home": "Start",
+    "neighborhoods": "Viertel",
+    "companies": "Umzugsfirmen",
+    "planMove": "Umzug planen",
     "signIn": "Anmelden",
     "dashboard": "Dashboard",
-    "logout": "Abmelden"
+    "account": "Konto",
+    "logout": "Abmelden",
+    "toggleMenu": "Menü öffnen/schließen",
+    "language": "Sprache",
+    "skipToContent": "Zum Inhalt springen"
+  },
+  "common": {
+    "loading": "Wird geladen…",
+    "tryAgain": "Erneut versuchen",
+    "save": "Speichern",
+    "saving": "Wird gespeichert…",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "close": "Schließen",
+    "back": "Zurück",
+    "create": "Erstellen",
+    "search": "Suchen",
+    "optional": "optional",
+    "km": "km",
+    "perMonth": "/Monat",
+    "notAvailable": "k. A.",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "pageOf": "Seite {page} von {total}",
+    "confirmDelete": "Bist du sicher? Das kann nicht rückgängig gemacht werden.",
+    "results": "{count} Ergebnis | {count} Ergebnisse"
+  },
+  "errors": {
+    "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+    "network": "Server nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+    "timeout": "Die Anfrage hat zu lange gedauert. Bitte versuche es erneut.",
+    "rateLimited": "Zu viele Anfragen. Bitte warte einen Moment.",
+    "sessionExpired": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
+    "loadFailed": "Diese Daten konnten nicht geladen werden."
   },
   "home": {
     "hero": {
       "title": "Umziehen leicht gemacht.",
-      "subtitle": "Finden Sie Ihr perfektes Viertel und Umzugsunternehmen in den Niederlanden"
+      "subtitle": "Finde dein ideales Viertel, vergleiche Umzugsfirmen und plane jeden Schritt deines Umzugs in die Niederlande.",
+      "explore": "Viertel entdecken",
+      "plan": "Meinen Umzug planen"
     },
     "stats": {
-      "cities": "Top Studentenstädte",
-      "companies": "Verifizierte Unternehmen",
-      "from": "Ab /Monat"
+      "neighborhoods": "Viertel",
+      "cities": "Studentenstädte",
+      "companies": "Umzugsfirmen"
     },
     "neighborhoods": {
-      "title": "Top Studentenviertel",
-      "viewAll": "Alle Viertel Anzeigen"
-    },
-    "companies": {
-      "title": "Empfohlene Umzugsunternehmen",
-      "viewAll": "Alle Unternehmen Anzeigen"
+      "title": "Top-Viertel für Studierende",
+      "subtitle": "Bewertet nach Miete, Sicherheit, ÖPNV und Studentenleben",
+      "viewAll": "Alle Viertel ansehen"
     },
     "features": {
-      "title": "Alles Was Sie Brauchen",
-      "subtitle": "Eine vollständige Plattform zur Organisation Ihres Umzugs",
+      "title": "Alles, was du brauchst",
+      "subtitle": "Eine komplette Plattform für deinen Umzug",
       "maps": {
         "title": "Interaktive Karten",
-        "description": "Erkunden Sie Stadtteile mit detaillierten Karten mit Universitäten, Verkehr und Einrichtungen"
+        "description": "Erkunde Viertel auf der Karte und entdecke, was in der Nähe ist."
       },
       "companies": {
-        "title": "Vertrauenswürdige Unternehmen",
-        "description": "Verbinden Sie sich mit verifizierten Umzugsunternehmen, die von Studenten wie Ihnen bewertet wurden"
+        "title": "Bewertete Firmen",
+        "description": "Vergleiche Umzugsfirmen, bewertet von Studierenden wie dir."
       },
       "planning": {
-        "title": "Intelligente Planung",
-        "description": "Organisieren Sie Aufgaben, setzen Sie Prioritäten und verfolgen Sie Ihren Umzugsfortschritt mühelos"
+        "title": "Smarte Checkliste",
+        "description": "Erhalte eine niederländische Umzugscheckliste mit Fristen, von der Kündigung bis zur Anmeldung bei der Gemeente."
       },
       "budget": {
         "title": "Budgetfreundlich",
-        "description": "Filtern Sie Stadtteile nach Mietpreisen und finden Sie Optionen innerhalb Ihres Budgets"
+        "description": "Filtere Viertel nach Miete und behalte dein Umzugsbudget im Blick."
       },
       "multilingual": {
         "title": "Mehrsprachig",
-        "description": "Verfügbar in mehreren Sprachen, um internationalen Studenten zu helfen"
+        "description": "In sechs Sprachen für internationale Studierende verfügbar."
       },
-      "free": {
-        "title": "Für Immer Kostenlos",
-        "description": "Alle Funktionen völlig kostenlos für Studenten, die in die Niederlande umziehen"
+      "secure": {
+        "title": "Privat und sicher",
+        "description": "Deine Pläne und Notizen sind nur für dich sichtbar."
       }
     },
     "cta": {
-      "title": "Bereit, Ihre Reise zu beginnen?",
-      "subtitle": "Schließen Sie sich Tausenden von Studenten an, die ihren Umzug stressfrei mit VerhuisVriend gemacht haben",
-      "button": "Jetzt Meinen Umzug Planen"
+      "title": "Bereit für deinen Umzug?",
+      "subtitle": "Erstelle ein kostenloses Konto und erhalte in Sekunden eine persönliche Umzugscheckliste.",
+      "button": "Jetzt starten"
     }
   },
   "neighborhoods": {
-    "title": "Finden Sie Ihr Perfektes Viertel",
-    "subtitle": "Entdecken Sie studentenfreundliche Gebiete in den Niederlanden",
+    "title": "Finde dein Viertel",
+    "subtitle": "Entdecke studentenfreundliche Viertel in den ganzen Niederlanden",
     "filters": {
+      "search": "Suche",
+      "searchPlaceholder": "Name oder Stadt",
       "city": "Stadt",
       "allCities": "Alle Städte",
-      "maxRent": "Max Miete (€/Monat)",
-      "clearFilters": "Filter Löschen"
+      "maxRent": "Max. Miete (€)",
+      "minRating": "Min. Bewertung",
+      "any": "Beliebig",
+      "sort": "Sortieren nach",
+      "sortRating": "Beste Bewertung",
+      "sortRent": "Niedrigste Miete",
+      "sortName": "Name",
+      "clear": "Filter zurücksetzen"
     },
-    "stats": {
-      "studentRating": "Studentenbewertung",
-      "averageRent": "/Mon",
-      "distance": "km"
-    },
-    "empty": "Keine Stadtteile gefunden, die Ihren Kriterien entsprechen"
+    "empty": "Keine Viertel entsprechen deinen Filtern."
   },
   "neighborhoodDetail": {
     "back": "Zurück",
-    "location": "Standort",
-    "locationDetails": "Standortdetails",
-    "housing": "Unterkunft",
-    "studentRating": "Studentenbewertung",
-    "universityDistance": "Universitätsentfernung",
-    "coordinates": "Koordinaten",
+    "location": "Lage",
+    "about": "Über",
     "averageRent": "Durchschnittsmiete",
-    "basedOnReviews": "Basierend auf Studentenbewertungen",
-    "pricing": "Preisinformationen",
-    "priceRange": "Preisspanne",
-    "amenities": "Annehmlichkeiten in der Nähe",
-    "loading": "Viertel wird geladen...",
-    "backToList": "Zurück zu Vierteln"
+    "studentRating": "Studentenbewertung",
+    "safety": "Sicherheit",
+    "transport": "Öffentlicher Verkehr",
+    "universityDistance": "Entfernung zur Uni",
+    "amenities": "Einrichtungen",
+    "tags": "Merkmale",
+    "nearby": "Viertel in der Nähe",
+    "notFound": "Dieses Viertel existiert nicht (mehr).",
+    "backToList": "Zurück zu den Vierteln",
+    "planHere": "Umzug hierher planen",
+    "away": "{distance} km entfernt"
   },
   "companies": {
-    "title": "Umzugsunternehmen",
-    "subtitle": "Finden Sie zuverlässige Umzugsdienste in den Niederlanden",
-    "serviceArea": "Servicebereich",
+    "title": "Umzugsfirmen",
+    "subtitle": "Vergleiche Firmen und lies Bewertungen anderer Studierender",
+    "filters": {
+      "search": "Suche",
+      "searchPlaceholder": "Firma oder Leistung",
+      "city": "Einsatzgebiet",
+      "language": "Sprache",
+      "any": "Beliebig",
+      "sort": "Sortieren nach",
+      "sortRating": "Beste Bewertung",
+      "sortPrice": "Niedrigster Preis",
+      "sortName": "Name"
+    },
+    "from": "Ab {price}",
+    "reviews": "Noch keine Bewertungen | {count} Bewertung | {count} Bewertungen",
+    "serviceAreas": "Einsatzgebiete",
+    "services": "Leistungen",
+    "languages": "Sprachen",
+    "viewDetails": "Details ansehen",
+    "empty": "Keine Firmen entsprechen deinen Filtern.",
+    "demoNotice": "Demodaten: Diese Firmen sind fiktiv."
+  },
+  "companyDetail": {
     "contact": "Kontakt",
-    "phone": "Telefon",
-    "email": "E-Mail",
-    "services": "Angebotene Dienstleistungen",
-    "languages": "Gesprochene Sprachen",
-    "empty": "Keine Unternehmen gefunden"
+    "website": "Website",
+    "reviewsTitle": "Bewertungen",
+    "noReviews": "Noch keine Bewertungen. Sei die erste Person!",
+    "yourReview": "Deine Bewertung",
+    "writeReview": "Bewertung schreiben",
+    "rating": "Bewertung",
+    "comment": "Kommentar",
+    "commentPlaceholder": "Wie war deine Erfahrung?",
+    "submit": "Bewertung senden",
+    "update": "Bewertung aktualisieren",
+    "deleteReview": "Meine Bewertung löschen",
+    "signInToReview": "Melde dich an, um eine Bewertung zu schreiben.",
+    "reviewSaved": "Danke! Deine Bewertung wurde gespeichert.",
+    "reviewDeleted": "Deine Bewertung wurde gelöscht.",
+    "notFound": "Diese Firma existiert nicht (mehr).",
+    "backToList": "Zurück zu den Umzugsfirmen",
+    "you": "du"
   },
   "auth": {
-    "welcome": "Willkommen Zurück",
-    "createAccount": "Konto Erstellen",
+    "welcomeBack": "Willkommen zurück",
+    "createAccount": "Konto erstellen",
+    "signInSubtitle": "Melde dich an, um deinen Umzug weiter zu planen",
+    "registerSubtitle": "Schließ dich Studierenden an, die ihr ideales Zuhause finden",
+    "name": "Vollständiger Name",
     "email": "E-Mail",
     "password": "Passwort",
-    "name": "Vollständiger Name",
+    "phone": "Telefon",
+    "passwordHint": "Mindestens 8 Zeichen, mit einem Buchstaben und einer Zahl",
     "signIn": "Anmelden",
-    "register": "Registrieren",
-    "noAccount": "Sie haben noch kein Konto?",
-    "hasAccount": "Sie haben bereits ein Konto?",
-    "signInLink": "Anmelden",
-    "registerLink": "Erstellen Sie eines"
+    "signUp": "Konto erstellen",
+    "noAccount": "Noch kein Konto?",
+    "haveAccount": "Schon ein Konto?",
+    "switchToRegister": "Registrieren",
+    "switchToLogin": "Anmelden",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
+    "signedIn": "Willkommen zurück, {name}!",
+    "registered": "Dein Konto wurde erstellt. Willkommen, {name}!",
+    "signedOut": "Du wurdest abgemeldet."
   },
   "dashboard": {
-    "welcome": "Willkommen zurück",
+    "welcome": "Willkommen zurück, {name}!",
+    "subtitle": "Hier ist ein Überblick über deinen Umzug.",
     "stats": {
-      "totalNotes": "Notizen Gesamt",
-      "activeTasks": "Aktive Aufgaben",
-      "upcomingReminders": "Bevorstehende Erinnerungen"
+      "moves": "Aktive Umzüge",
+      "tasks": "Erledigte Aufgaben",
+      "overdue": "Überfällig",
+      "notes": "Notizen"
     },
-    "notes": {
-      "title": "Ihre Notizen",
-      "add": "Notiz Hinzufügen",
-      "edit": "Notiz Bearbeiten",
-      "save": "Notiz Speichern",
-      "cancel": "Abbrechen",
-      "noteTitle": "Notiztitel",
-      "content": "Inhalt",
-      "category": "Kategorie",
-      "categories": {
-        "general": "Allgemein",
-        "task": "Aufgabe",
-        "reminder": "Erinnerung",
-        "checklist": "Checkliste"
-      }
+    "nextMove": "Nächster Umzug",
+    "noMove": "Du hast noch keinen Umzug geplant.",
+    "startPlanning": "Planung starten",
+    "openMove": "Plan öffnen",
+    "daysLeft": "Heute | Morgen | In {count} Tagen",
+    "daysAgo": "Vor {count} Tag | Vor {count} Tagen",
+    "upcoming": "Anstehende Aufgaben",
+    "noUpcoming": "Keine offenen Aufgaben mit Frist. 🎉",
+    "notes": "Notizen",
+    "newNote": "Neue Notiz",
+    "noNotes": "Noch keine Notizen. Erstelle deine erste!",
+    "searchNotes": "Notizen durchsuchen"
+  },
+  "notes": {
+    "newTitle": "Neue Notiz",
+    "editTitle": "Notiz bearbeiten",
+    "title": "Titel",
+    "content": "Inhalt",
+    "category": "Kategorie",
+    "move": "Verknüpfter Umzug",
+    "noMove": "Keiner",
+    "pinned": "Oben anheften",
+    "pin": "Anheften",
+    "unpin": "Lösen",
+    "saved": "Notiz gespeichert.",
+    "deleted": "Notiz gelöscht.",
+    "categories": {
+      "general": "Allgemein",
+      "task": "Aufgabe",
+      "reminder": "Erinnerung",
+      "checklist": "Checkliste"
     }
   },
-  "common": {
-    "loading": "Laden...",
-    "tryAgain": "Erneut Versuchen",
-    "search": "Suchen",
-    "filter": "Filtern",
-    "sort": "Sortieren",
-    "perMonth": "pro Monat",
-    "month": "/Monat",
-    "monthShort": "/Mon",
-    "km": "km"
+  "plan": {
+    "title": "Plane deinen Umzug",
+    "subtitle": "Lege einen Umzug an und erhalte eine persönliche Checkliste mit Fristen.",
+    "guestTitle": "Dein persönlicher Umzugsplaner",
+    "guestText": "Melde dich an, um Umzüge anzulegen, Aufgaben mit Fristen zu verfolgen und Notizen zu speichern, alles an einem Ort.",
+    "guestCta": "Anmelden und loslegen",
+    "features": {
+      "checklist": "Niederländische Umzugscheckliste für dich erstellt",
+      "deadlines": "Fristen ab deinem Umzugsdatum berechnet",
+      "progress": "Fortschritt und Budget verfolgen",
+      "notes": "Notizen pro Umzug speichern"
+    },
+    "myMoves": "Meine Umzüge",
+    "newMove": "Neuer Umzug",
+    "noMoves": "Noch keine Umzüge. Erstelle deinen ersten Plan!",
+    "form": {
+      "title": "Titel",
+      "titlePlaceholder": "z. B. Umzug nach Utrecht",
+      "moveDate": "Umzugsdatum",
+      "from": "Von",
+      "fromPlaceholder": "Aktuelle Stadt oder Adresse",
+      "to": "Nach",
+      "toPlaceholder": "Neue Stadt oder Adresse",
+      "budget": "Budget (€)",
+      "status": "Status",
+      "company": "Umzugsfirma",
+      "neighborhood": "Viertel",
+      "none": "Noch nicht entschieden",
+      "generateChecklist": "Empfohlene Checkliste erstellen",
+      "create": "Plan erstellen",
+      "created": "Dein Umzugsplan ist fertig!"
+    },
+    "status": {
+      "planning": "In Planung",
+      "in_progress": "Läuft",
+      "completed": "Abgeschlossen",
+      "cancelled": "Abgesagt"
+    },
+    "tasksDone": "{done} von {total} Aufgaben erledigt"
+  },
+  "move": {
+    "notFound": "Dieser Umzug existiert nicht oder gehört dir nicht.",
+    "backToPlans": "Zurück zu meinen Umzügen",
+    "editMove": "Umzug bearbeiten",
+    "deleteMove": "Umzug löschen",
+    "deleteConfirm": "Diesen Umzug mit allen Aufgaben und Notizen löschen?",
+    "deleted": "Umzug gelöscht.",
+    "updated": "Umzug aktualisiert.",
+    "progress": "Fortschritt",
+    "budget": "Budget",
+    "company": "Firma",
+    "neighborhood": "Viertel",
+    "checklist": "Checkliste",
+    "addTask": "Aufgabe hinzufügen",
+    "noTasks": "Noch keine Aufgaben.",
+    "filterAll": "Alle",
+    "filterOpen": "Offen",
+    "filterDone": "Erledigt",
+    "overdue": "Überfällig",
+    "due": "Fällig {date}",
+    "notes": "Notizen zu diesem Umzug",
+    "task": {
+      "newTitle": "Neue Aufgabe",
+      "editTitle": "Aufgabe bearbeiten",
+      "title": "Titel",
+      "description": "Beschreibung",
+      "category": "Kategorie",
+      "priority": "Priorität",
+      "dueDate": "Fälligkeitsdatum",
+      "saved": "Aufgabe gespeichert.",
+      "deleted": "Aufgabe gelöscht.",
+      "markDone": "Als erledigt markieren",
+      "markOpen": "Als offen markieren"
+    },
+    "priorities": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch"
+    },
+    "categories": {
+      "administration": "Behörden",
+      "housing": "Wohnung",
+      "packing": "Packen",
+      "utilities": "Versorger",
+      "transport": "Transport",
+      "finance": "Finanzen",
+      "other": "Sonstiges"
+    }
+  },
+  "account": {
+    "title": "Kontoeinstellungen",
+    "profile": "Profil",
+    "profileSaved": "Profil aktualisiert.",
+    "preferredLanguage": "Bevorzugte Sprache",
+    "security": "Sicherheit",
+    "currentPassword": "Aktuelles Passwort",
+    "newPassword": "Neues Passwort",
+    "changePassword": "Passwort ändern",
+    "passwordChanged": "Passwort geändert. Andere Geräte wurden abgemeldet.",
+    "sessions": "Sitzungen",
+    "sessionsText": "Auf einem geteilten oder verlorenen Gerät angemeldet? Melde dich überall ab.",
+    "logoutAll": "Überall abmelden",
+    "dangerZone": "Gefahrenzone",
+    "deleteText": "Lösche dein Konto, Umzüge, Aufgaben, Notizen und Bewertungen dauerhaft.",
+    "deleteAccount": "Konto löschen",
+    "deleteConfirmLabel": "Gib zur Bestätigung dein Passwort ein",
+    "accountDeleted": "Dein Konto wurde gelöscht.",
+    "memberSince": "Mitglied seit {date}"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "text": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+    "home": "Zur Startseite"
   },
   "footer": {
-    "tagline": "Umziehen leicht gemacht.",
-    "product": "PRODUKT",
-    "resources": "RESSOURCEN",
-    "company": "UNTERNEHMEN",
-    "neighborhoods": "Stadtteile",
-    "companies": "Unternehmen",
-    "planMove": "Umzug Planen",
+    "tagline": "Umziehen leicht gemacht für Studierende in den Niederlanden.",
+    "product": "Produkt",
+    "resources": "Ressourcen",
+    "neighborhoods": "Viertel",
+    "companies": "Umzugsfirmen",
+    "planMove": "Umzug planen",
     "github": "GitHub",
-    "documentation": "Dokumentation",
-    "api": "API",
-    "about": "Über Uns",
-    "contact": "Kontakt",
-    "privacy": "Datenschutz",
-    "copyright": "Mit ❤️ für Studenten in den Niederlanden gemacht."
+    "apiDocs": "API-Dokumentation",
+    "copyright": "Gebaut mit Swift, Vapor und Vue."
   }
 }

@@ -1,7 +1,7 @@
-import Vapor
 import Fluent
+import Vapor
 
-final class Neighborhood: Model, Content, @unchecked Sendable {
+final class Neighborhood: Model, @unchecked Sendable {
     static let schema = "neighborhoods"
 
     @ID(key: .id)
@@ -13,8 +13,8 @@ final class Neighborhood: Model, Content, @unchecked Sendable {
     @Field(key: "city")
     var city: String
 
-    @Field(key: "description")
-    var description: String?
+    @OptionalField(key: "description")
+    var details: String?
 
     @Field(key: "latitude")
     var latitude: Double
@@ -22,33 +22,33 @@ final class Neighborhood: Model, Content, @unchecked Sendable {
     @Field(key: "longitude")
     var longitude: Double
 
-    // Rating for students (1-5)
-    @Field(key: "student_rating")
+    /// Overall rating from a student's perspective (1–5).
+    @OptionalField(key: "student_rating")
     var studentRating: Double?
 
-    // Average rent price per month
-    @Field(key: "average_rent")
+    /// Average monthly rent for a student room, in EUR.
+    @OptionalField(key: "average_rent")
     var averageRent: Double?
 
-    // Proximity to universities (in km)
-    @Field(key: "university_distance")
+    /// Distance to the nearest university campus, in km.
+    @OptionalField(key: "university_distance")
     var universityDistance: Double?
 
-    // Public transport accessibility (1-5)
-    @Field(key: "transport_score")
+    /// Public transport accessibility (1–5).
+    @OptionalField(key: "transport_score")
     var transportScore: Int?
 
-    // Safety rating (1-5)
-    @Field(key: "safety_rating")
+    /// Safety rating (1–5).
+    @OptionalField(key: "safety_rating")
     var safetyRating: Double?
 
-    // Amenities: supermarkets, restaurants, etc (JSON array as string)
+    /// Stored as a native Postgres `text[]`.
     @Field(key: "amenities")
-    var amenities: String?
+    var amenities: [String]
 
-    // Tags: student-friendly, family-friendly, quiet, vibrant, etc
+    /// Stored as a native Postgres `text[]`.
     @Field(key: "tags")
-    var tags: String?
+    var tags: [String]
 
     @Timestamp(key: "created_at", on: .create)
     var createdAt: Date?
@@ -56,13 +56,13 @@ final class Neighborhood: Model, Content, @unchecked Sendable {
     @Timestamp(key: "updated_at", on: .update)
     var updatedAt: Date?
 
-    init() { }
+    init() {}
 
     init(
         id: UUID? = nil,
         name: String,
         city: String,
-        description: String? = nil,
+        details: String? = nil,
         latitude: Double,
         longitude: Double,
         studentRating: Double? = nil,
@@ -70,13 +70,13 @@ final class Neighborhood: Model, Content, @unchecked Sendable {
         universityDistance: Double? = nil,
         transportScore: Int? = nil,
         safetyRating: Double? = nil,
-        amenities: String? = nil,
-        tags: String? = nil
+        amenities: [String] = [],
+        tags: [String] = []
     ) {
         self.id = id
         self.name = name
         self.city = city
-        self.description = description
+        self.details = details
         self.latitude = latitude
         self.longitude = longitude
         self.studentRating = studentRating

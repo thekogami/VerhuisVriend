@@ -1,48 +1,56 @@
-# verhuisvriend_front
+# VerhuisVriend: web client
 
-This template should help get you started developing with Vue 3 in Vite.
+A Vue 3 + TypeScript single-page app for the [VerhuisVriend API](../README.md).
 
-## Recommended IDE Setup
+## Stack
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+- **Core:** Vue 3 (`<script setup>`), TypeScript, Vite.
+- **App plumbing:**
+  - Pinia for state management.
+  - vue-router, with auth guards and safe redirects.
+  - vue-i18n with typed messages in 6 locales.
+- **UI libraries:**
+  - axios: one HTTP client, with an auth interceptor and error mapping.
+  - Leaflet with OpenStreetMap tiles.
+- **Quality:** Vitest (jsdom), ESLint 9 and `vue-tsc`.
 
-## Recommended Browser Setup
-
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd) 
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+## Scripts
 
 ```sh
 npm install
+npm run dev          # http://localhost:5173, proxies /api → http://127.0.0.1:8080
+npm run test         # unit tests
+npm run type-check   # vue-tsc
+npm run lint:check   # eslint, no auto-fix
+npm run build        # type-check + production build into dist/
 ```
 
-### Compile and Hot-Reload for Development
+The two environment variables are optional; see `env.d.ts`.
 
-```sh
-npm run dev
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `VITE_API_BASE_URL` | `/api/v1` | API base URL. The same-origin default works behind the dev proxy and behind nginx. |
+| `VITE_API_PROXY_TARGET` | `http://127.0.0.1:8080` | Where the dev server proxies `/api`. |
+
+## Structure
+
+```
+src/
+├── components/   Layout (header, footer), feedback (toasts, AsyncState), forms, cards, map, modal
+├── composables/  useFormat: locale-aware currency, date and number formatting
+├── i18n/         Locale files (en is the schema; a test enforces that every locale matches it)
+├── router/       Routes, auth guard, page titles
+├── services/     http.ts (axios + error mapping) and api.ts (typed endpoint clients and DTOs)
+├── stores/       auth (session) and toast
+├── utils/        Date helpers (calendar dates ↔ API timestamps) and safe redirects
+└── views/        Home, Neighborhoods (+ detail), Companies (+ detail), Plan, Move detail, Dashboard, Account, Auth
 ```
 
-### Type-Check, Compile and Minify for Production
+## Security notes
 
-```sh
-npm run build
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-npm run lint
-```
+- **Session token:** kept in `localStorage` so the session survives a page reload.
+  - This exposes the token to any successful XSS, so the client is built to prevent XSS: a strict CSP from nginx, no `v-html`, and Leaflet popups built from DOM text nodes.
+  - On the server, tokens expire and can be revoked.
+- **Expired sessions:** a `401` on an authenticated request clears the session and sends the user to sign-in.
+- **Redirects:** `?redirect=` only accepts same-origin paths, which blocks the `//host` and `/\host` tricks.
+- **Production serving:** in Docker, the client is served by nginx (`nginx.conf`) with security headers, a SPA fallback and an `/api/` reverse proxy.

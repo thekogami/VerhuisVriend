@@ -6,165 +6,359 @@
     "planMove": "Plan Move",
     "signIn": "Sign In",
     "dashboard": "Dashboard",
-    "logout": "Logout"
+    "account": "Account",
+    "logout": "Log out",
+    "toggleMenu": "Toggle menu",
+    "language": "Language",
+    "skipToContent": "Skip to content"
+  },
+  "common": {
+    "loading": "Loading…",
+    "tryAgain": "Try again",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "back": "Back",
+    "create": "Create",
+    "search": "Search",
+    "optional": "optional",
+    "km": "km",
+    "perMonth": "/mo",
+    "notAvailable": "N/A",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {total}",
+    "confirmDelete": "Are you sure? This cannot be undone.",
+    "results": "{count} result | {count} results"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "Cannot reach the server. Check your connection and try again.",
+    "timeout": "The request timed out. Please try again.",
+    "rateLimited": "Too many requests. Please wait a moment and try again.",
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "loadFailed": "We couldn't load this data."
   },
   "home": {
     "hero": {
       "title": "Moving made simple.",
-      "subtitle": "Find your perfect neighborhood and moving company in the Netherlands"
+      "subtitle": "Find your perfect neighborhood, compare moving companies and plan every step of your move in the Netherlands.",
+      "explore": "Explore neighborhoods",
+      "plan": "Plan my move"
     },
     "stats": {
-      "cities": "Top Student Cities",
-      "companies": "Verified Companies",
-      "from": "From /month"
+      "neighborhoods": "Neighborhoods",
+      "cities": "Student cities",
+      "companies": "Moving companies"
     },
     "neighborhoods": {
-      "title": "Top Student Neighborhoods",
-      "viewAll": "View All Neighborhoods"
-    },
-    "companies": {
-      "title": "Featured Moving Companies",
-      "viewAll": "View All Companies"
+      "title": "Top student neighborhoods",
+      "subtitle": "Rated on rent, safety, transport and student life",
+      "viewAll": "View all neighborhoods"
     },
     "features": {
-      "title": "Everything You Need",
+      "title": "Everything you need",
       "subtitle": "A complete platform to organize your move",
       "maps": {
-        "title": "Interactive Maps",
-        "description": "Explore neighborhoods with detailed maps showing universities, transport, and amenities"
+        "title": "Interactive maps",
+        "description": "Explore neighborhoods on a map and discover what's nearby."
       },
       "companies": {
-        "title": "Trusted Companies",
-        "description": "Connect with verified moving companies rated by students like you"
+        "title": "Reviewed companies",
+        "description": "Compare moving companies rated by students like you."
       },
       "planning": {
-        "title": "Smart Planning",
-        "description": "Organize tasks, set priorities, and track your moving progress effortlessly"
+        "title": "Smart checklist",
+        "description": "Get a Dutch moving checklist with deadlines, from giving notice to registering at the gemeente."
       },
       "budget": {
-        "title": "Budget Friendly",
-        "description": "Filter neighborhoods by rent prices and find options within your budget"
+        "title": "Budget friendly",
+        "description": "Filter neighborhoods by rent and keep track of your moving budget."
       },
       "multilingual": {
         "title": "Multilingual",
-        "description": "Available in multiple languages to help international students"
+        "description": "Available in six languages for international students."
       },
-      "free": {
-        "title": "Free Forever",
-        "description": "All features completely free for students moving to the Netherlands"
+      "secure": {
+        "title": "Private & secure",
+        "description": "Your plans and notes are visible only to you."
       }
     },
     "cta": {
-      "title": "Ready to start your journey?",
-      "subtitle": "Join thousands of students who made their move stress-free with VerhuisVriend",
-      "button": "Plan Your Move Now"
+      "title": "Ready to start your move?",
+      "subtitle": "Create a free account and get a personalised moving checklist in seconds.",
+      "button": "Get started"
     }
   },
   "neighborhoods": {
-    "title": "Find Your Perfect Neighborhood",
-    "subtitle": "Explore student-friendly areas across the Netherlands",
+    "title": "Find your neighborhood",
+    "subtitle": "Discover student-friendly neighborhoods across the Netherlands",
     "filters": {
+      "search": "Search",
+      "searchPlaceholder": "Name or city",
       "city": "City",
-      "allCities": "All Cities",
-      "maxRent": "Max Rent (€/month)",
-      "clearFilters": "Clear Filters"
+      "allCities": "All cities",
+      "maxRent": "Max rent (€)",
+      "minRating": "Min. rating",
+      "any": "Any",
+      "sort": "Sort by",
+      "sortRating": "Highest rated",
+      "sortRent": "Lowest rent",
+      "sortName": "Name",
+      "clear": "Clear filters"
     },
-    "stats": {
-      "studentRating": "Student Rating",
-      "averageRent": "/mo",
-      "distance": "km"
-    },
-    "empty": "No neighborhoods found matching your criteria"
+    "empty": "No neighborhoods match your filters."
   },
   "neighborhoodDetail": {
     "back": "Back",
     "location": "Location",
-    "locationDetails": "Location Details",
-    "housing": "Housing",
-    "studentRating": "Student Rating",
-    "universityDistance": "University Distance",
-    "coordinates": "Coordinates",
-    "averageRent": "Average Rent",
-    "basedOnReviews": "Based on student reviews",
-    "pricing": "Pricing Information",
-    "priceRange": "Price Range",
-    "amenities": "Nearby Amenities",
-    "loading": "Loading neighborhood...",
-    "backToList": "Back to Neighborhoods"
+    "about": "About",
+    "averageRent": "Average rent",
+    "studentRating": "Student rating",
+    "safety": "Safety",
+    "transport": "Public transport",
+    "universityDistance": "Distance to university",
+    "amenities": "Amenities",
+    "tags": "Characteristics",
+    "nearby": "Nearby neighborhoods",
+    "notFound": "This neighborhood doesn't exist (anymore).",
+    "backToList": "Back to neighborhoods",
+    "planHere": "Plan a move here",
+    "away": "{distance} km away"
   },
   "companies": {
-    "title": "Moving Companies",
-    "subtitle": "Find reliable moving services across the Netherlands",
-    "serviceArea": "Service Area",
+    "title": "Moving companies",
+    "subtitle": "Compare companies and read reviews from other students",
+    "filters": {
+      "search": "Search",
+      "searchPlaceholder": "Company or service",
+      "city": "Service area",
+      "language": "Language",
+      "any": "Any",
+      "sort": "Sort by",
+      "sortRating": "Best rated",
+      "sortPrice": "Lowest price",
+      "sortName": "Name"
+    },
+    "from": "From {price}",
+    "reviews": "No reviews yet | {count} review | {count} reviews",
+    "serviceAreas": "Service areas",
+    "services": "Services",
+    "languages": "Languages",
+    "viewDetails": "View details",
+    "empty": "No companies match your filters.",
+    "demoNotice": "Demo data: these companies are fictional."
+  },
+  "companyDetail": {
     "contact": "Contact",
-    "phone": "Phone",
-    "email": "Email",
-    "services": "Services Offered",
-    "languages": "Languages Spoken",
-    "empty": "No companies found"
+    "website": "Website",
+    "reviewsTitle": "Reviews",
+    "noReviews": "No reviews yet. Be the first!",
+    "yourReview": "Your review",
+    "writeReview": "Write a review",
+    "rating": "Rating",
+    "comment": "Comment",
+    "commentPlaceholder": "How was your experience?",
+    "submit": "Submit review",
+    "update": "Update review",
+    "deleteReview": "Delete my review",
+    "signInToReview": "Sign in to write a review.",
+    "reviewSaved": "Thanks! Your review was saved.",
+    "reviewDeleted": "Your review was deleted.",
+    "notFound": "This company doesn't exist (anymore).",
+    "backToList": "Back to companies",
+    "you": "you"
   },
   "auth": {
-    "welcome": "Welcome Back",
-    "createAccount": "Create Account",
+    "welcomeBack": "Welcome back",
+    "createAccount": "Create account",
+    "signInSubtitle": "Sign in to continue planning your move",
+    "registerSubtitle": "Join students finding their perfect home",
+    "name": "Full name",
     "email": "Email",
     "password": "Password",
-    "name": "Full Name",
-    "signIn": "Sign In",
-    "register": "Register",
+    "phone": "Phone",
+    "passwordHint": "At least 8 characters, including a letter and a number",
+    "signIn": "Sign in",
+    "signUp": "Create account",
     "noAccount": "Don't have an account?",
-    "hasAccount": "Already have an account?",
-    "signInLink": "Sign in",
-    "registerLink": "Create one"
+    "haveAccount": "Already have an account?",
+    "switchToRegister": "Sign up",
+    "switchToLogin": "Sign in",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "signedIn": "Welcome back, {name}!",
+    "registered": "Your account was created. Welcome, {name}!",
+    "signedOut": "You have been signed out."
   },
   "dashboard": {
-    "welcome": "Welcome back",
+    "welcome": "Welcome back, {name}!",
+    "subtitle": "Here's an overview of your move.",
     "stats": {
-      "totalNotes": "Total Notes",
-      "activeTasks": "Active Tasks",
-      "upcomingReminders": "Upcoming Reminders"
+      "moves": "Active moves",
+      "tasks": "Tasks done",
+      "overdue": "Overdue",
+      "notes": "Notes"
     },
-    "notes": {
-      "title": "Your Notes",
-      "add": "Add Note",
-      "edit": "Edit Note",
-      "save": "Save Note",
-      "cancel": "Cancel",
-      "noteTitle": "Note Title",
-      "content": "Content",
-      "category": "Category",
-      "categories": {
-        "general": "General",
-        "task": "Task",
-        "reminder": "Reminder",
-        "checklist": "Checklist"
-      }
+    "nextMove": "Next move",
+    "noMove": "You haven't planned a move yet.",
+    "startPlanning": "Start planning",
+    "openMove": "Open plan",
+    "daysLeft": "Today | Tomorrow | In {count} days",
+    "daysAgo": "{count} day ago | {count} days ago",
+    "upcoming": "Upcoming tasks",
+    "noUpcoming": "No open tasks with a due date. 🎉",
+    "notes": "Notes",
+    "newNote": "New note",
+    "noNotes": "No notes yet. Create your first one!",
+    "searchNotes": "Search notes"
+  },
+  "notes": {
+    "newTitle": "New note",
+    "editTitle": "Edit note",
+    "title": "Title",
+    "content": "Content",
+    "category": "Category",
+    "move": "Linked move",
+    "noMove": "None",
+    "pinned": "Pin to top",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "saved": "Note saved.",
+    "deleted": "Note deleted.",
+    "categories": {
+      "general": "General",
+      "task": "Task",
+      "reminder": "Reminder",
+      "checklist": "Checklist"
     }
   },
-  "common": {
-    "loading": "Loading...",
-    "tryAgain": "Try Again",
-    "search": "Search",
-    "filter": "Filter",
-    "sort": "Sort",
-    "perMonth": "per month",
-    "month": "/month",
-    "monthShort": "/mo",
-    "km": "km"
+  "plan": {
+    "title": "Plan your move",
+    "subtitle": "Create a move and get a personalised checklist with deadlines.",
+    "guestTitle": "Your personal moving planner",
+    "guestText": "Sign in to create moves, track tasks with deadlines and keep notes, all in one place.",
+    "guestCta": "Sign in to start",
+    "features": {
+      "checklist": "Dutch moving checklist generated for you",
+      "deadlines": "Deadlines calculated from your move date",
+      "progress": "Track progress and budget",
+      "notes": "Keep notes per move"
+    },
+    "myMoves": "My moves",
+    "newMove": "New move",
+    "noMoves": "No moves yet. Create your first plan!",
+    "form": {
+      "title": "Title",
+      "titlePlaceholder": "e.g. Moving to Utrecht",
+      "moveDate": "Move date",
+      "from": "From",
+      "fromPlaceholder": "Current city or address",
+      "to": "To",
+      "toPlaceholder": "New city or address",
+      "budget": "Budget (€)",
+      "status": "Status",
+      "company": "Moving company",
+      "neighborhood": "Neighborhood",
+      "none": "Not decided yet",
+      "generateChecklist": "Generate the recommended checklist",
+      "create": "Create plan",
+      "created": "Your moving plan is ready!"
+    },
+    "status": {
+      "planning": "Planning",
+      "in_progress": "In progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "tasksDone": "{done} of {total} tasks done"
+  },
+  "move": {
+    "notFound": "This move doesn't exist or isn't yours.",
+    "backToPlans": "Back to my moves",
+    "editMove": "Edit move",
+    "deleteMove": "Delete move",
+    "deleteConfirm": "Delete this move with all its tasks and notes?",
+    "deleted": "Move deleted.",
+    "updated": "Move updated.",
+    "progress": "Progress",
+    "budget": "Budget",
+    "company": "Company",
+    "neighborhood": "Neighborhood",
+    "checklist": "Checklist",
+    "addTask": "Add task",
+    "noTasks": "No tasks yet.",
+    "filterAll": "All",
+    "filterOpen": "Open",
+    "filterDone": "Done",
+    "overdue": "Overdue",
+    "due": "Due {date}",
+    "notes": "Notes for this move",
+    "task": {
+      "newTitle": "New task",
+      "editTitle": "Edit task",
+      "title": "Title",
+      "description": "Description",
+      "category": "Category",
+      "priority": "Priority",
+      "dueDate": "Due date",
+      "saved": "Task saved.",
+      "deleted": "Task deleted.",
+      "markDone": "Mark as done",
+      "markOpen": "Mark as not done"
+    },
+    "priorities": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "categories": {
+      "administration": "Administration",
+      "housing": "Housing",
+      "packing": "Packing",
+      "utilities": "Utilities",
+      "transport": "Transport",
+      "finance": "Finance",
+      "other": "Other"
+    }
+  },
+  "account": {
+    "title": "Account settings",
+    "profile": "Profile",
+    "profileSaved": "Profile updated.",
+    "preferredLanguage": "Preferred language",
+    "security": "Security",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "changePassword": "Change password",
+    "passwordChanged": "Password changed. Other devices were signed out.",
+    "sessions": "Sessions",
+    "sessionsText": "Signed in on a shared or lost device? Sign out of every session.",
+    "logoutAll": "Sign out everywhere",
+    "dangerZone": "Danger zone",
+    "deleteText": "Permanently delete your account, moves, tasks, notes and reviews.",
+    "deleteAccount": "Delete account",
+    "deleteConfirmLabel": "Enter your password to confirm",
+    "accountDeleted": "Your account has been deleted.",
+    "memberSince": "Member since {date}"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you're looking for doesn't exist or has moved.",
+    "home": "Go home"
   },
   "footer": {
-    "tagline": "Moving made simple.",
-    "product": "PRODUCT",
-    "resources": "RESOURCES",
-    "company": "COMPANY",
+    "tagline": "Moving made simple for students in the Netherlands.",
+    "product": "Product",
+    "resources": "Resources",
     "neighborhoods": "Neighborhoods",
     "companies": "Companies",
     "planMove": "Plan Move",
     "github": "GitHub",
-    "documentation": "Documentation",
-    "api": "API",
-    "about": "About",
-    "contact": "Contact",
-    "privacy": "Privacy",
-    "copyright": "Made with ❤️ for students in the Netherlands."
+    "apiDocs": "API documentation",
+    "copyright": "Built with Swift, Vapor & Vue."
   }
 }

@@ -3,168 +3,362 @@
     "home": "Inicio",
     "neighborhoods": "Barrios",
     "companies": "Empresas",
-    "planMove": "Planificar Mudanza",
-    "signIn": "Iniciar Sesión",
+    "planMove": "Planificar mudanza",
+    "signIn": "Iniciar sesión",
     "dashboard": "Panel",
-    "logout": "Cerrar Sesión"
+    "account": "Cuenta",
+    "logout": "Cerrar sesión",
+    "toggleMenu": "Abrir/cerrar menú",
+    "language": "Idioma",
+    "skipToContent": "Saltar al contenido"
+  },
+  "common": {
+    "loading": "Cargando…",
+    "tryAgain": "Reintentar",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "close": "Cerrar",
+    "back": "Volver",
+    "create": "Crear",
+    "search": "Buscar",
+    "optional": "opcional",
+    "km": "km",
+    "perMonth": "/mes",
+    "notAvailable": "N/D",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pageOf": "Página {page} de {total}",
+    "confirmDelete": "¿Seguro? Esta acción no se puede deshacer.",
+    "results": "{count} resultado | {count} resultados"
+  },
+  "errors": {
+    "generic": "Algo salió mal. Inténtalo de nuevo.",
+    "network": "No se puede conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
+    "timeout": "La solicitud tardó demasiado. Inténtalo de nuevo.",
+    "rateLimited": "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.",
+    "sessionExpired": "Tu sesión ha caducado. Inicia sesión de nuevo.",
+    "loadFailed": "No pudimos cargar estos datos."
   },
   "home": {
     "hero": {
-      "title": "Mudarse se hizo simple.",
-      "subtitle": "Encuentra tu barrio perfecto y empresa de mudanzas en los Países Bajos"
+      "title": "Mudarse, sin complicaciones.",
+      "subtitle": "Encuentra tu barrio ideal, compara empresas de mudanza y planifica cada paso de tu mudanza en los Países Bajos.",
+      "explore": "Explorar barrios",
+      "plan": "Planificar mi mudanza"
     },
     "stats": {
-      "cities": "Principales Ciudades Estudiantiles",
-      "companies": "Empresas Verificadas",
-      "from": "Desde /mes"
+      "neighborhoods": "Barrios",
+      "cities": "Ciudades universitarias",
+      "companies": "Empresas de mudanza"
     },
     "neighborhoods": {
-      "title": "Mejores Barrios para Estudiantes",
-      "viewAll": "Ver Todos los Barrios"
-    },
-    "companies": {
-      "title": "Empresas de Mudanza Destacadas",
-      "viewAll": "Ver Todas las Empresas"
+      "title": "Mejores barrios para estudiantes",
+      "subtitle": "Valorados por alquiler, seguridad, transporte y vida estudiantil",
+      "viewAll": "Ver todos los barrios"
     },
     "features": {
-      "title": "Todo Lo Que Necesitas",
+      "title": "Todo lo que necesitas",
       "subtitle": "Una plataforma completa para organizar tu mudanza",
       "maps": {
-        "title": "Mapas Interactivos",
-        "description": "Explora barrios con mapas detallados mostrando universidades, transporte y servicios"
+        "title": "Mapas interactivos",
+        "description": "Explora los barrios en el mapa y descubre qué hay cerca."
       },
       "companies": {
-        "title": "Empresas Confiables",
-        "description": "Conéctate con empresas de mudanza verificadas y valoradas por estudiantes como tú"
+        "title": "Empresas valoradas",
+        "description": "Compara empresas de mudanza valoradas por estudiantes como tú."
       },
       "planning": {
-        "title": "Planificación Inteligente",
-        "description": "Organiza tareas, establece prioridades y sigue el progreso de tu mudanza fácilmente"
+        "title": "Checklist inteligente",
+        "description": "Recibe una checklist de mudanza neerlandesa con plazos, desde el preaviso hasta el registro en la gemeente."
       },
       "budget": {
-        "title": "Amigable con el Presupuesto",
-        "description": "Filtra barrios por precios de alquiler y encuentra opciones dentro de tu presupuesto"
+        "title": "Económico",
+        "description": "Filtra barrios por alquiler y controla tu presupuesto de mudanza."
       },
       "multilingual": {
         "title": "Multilingüe",
-        "description": "Disponible en varios idiomas para ayudar a estudiantes internacionales"
+        "description": "Disponible en seis idiomas para estudiantes internacionales."
       },
-      "free": {
-        "title": "Gratis Para Siempre",
-        "description": "Todas las funciones completamente gratis para estudiantes que se mudan a los Países Bajos"
+      "secure": {
+        "title": "Privado y seguro",
+        "description": "Tus planes y notas solo son visibles para ti."
       }
     },
     "cta": {
-      "title": "¿Listo para comenzar tu viaje?",
-      "subtitle": "Únete a miles de estudiantes que hicieron su mudanza sin estrés con VerhuisVriend",
-      "button": "Planificar Mi Mudanza Ahora"
+      "title": "¿Listo para empezar tu mudanza?",
+      "subtitle": "Crea una cuenta gratuita y obtén una checklist personalizada en segundos.",
+      "button": "Empezar"
     }
   },
   "neighborhoods": {
-    "title": "Encuentra Tu Barrio Perfecto",
-    "subtitle": "Explora áreas ideales para estudiantes en los Países Bajos",
+    "title": "Encuentra tu barrio",
+    "subtitle": "Descubre barrios ideales para estudiantes en todos los Países Bajos",
     "filters": {
+      "search": "Buscar",
+      "searchPlaceholder": "Nombre o ciudad",
       "city": "Ciudad",
-      "allCities": "Todas las Ciudades",
-      "maxRent": "Alquiler Máx (€/mes)",
-      "clearFilters": "Limpiar Filtros"
+      "allCities": "Todas las ciudades",
+      "maxRent": "Alquiler máx. (€)",
+      "minRating": "Nota mín.",
+      "any": "Cualquiera",
+      "sort": "Ordenar por",
+      "sortRating": "Mejor valorados",
+      "sortRent": "Menor alquiler",
+      "sortName": "Nombre",
+      "clear": "Borrar filtros"
     },
-    "stats": {
-      "studentRating": "Valoración de Estudiantes",
-      "averageRent": "/mes",
-      "distance": "km"
-    },
-    "empty": "No se encontraron barrios con tus criterios"
+    "empty": "Ningún barrio coincide con tus filtros."
   },
   "neighborhoodDetail": {
     "back": "Volver",
     "location": "Ubicación",
-    "locationDetails": "Detalles de Ubicación",
-    "housing": "Vivienda",
-    "studentRating": "Calificación Estudiantil",
-    "universityDistance": "Distancia a la Universidad",
-    "coordinates": "Coordenadas",
-    "averageRent": "Alquiler Promedio",
-    "basedOnReviews": "Basado en reseñas de estudiantes",
-    "pricing": "Información de Precios",
-    "priceRange": "Rango de Precios",
-    "amenities": "Servicios Cercanos",
-    "loading": "Cargando barrio...",
-    "backToList": "Volver a Barrios"
+    "about": "Acerca de",
+    "averageRent": "Alquiler medio",
+    "studentRating": "Valoración estudiantil",
+    "safety": "Seguridad",
+    "transport": "Transporte público",
+    "universityDistance": "Distancia a la universidad",
+    "amenities": "Servicios",
+    "tags": "Características",
+    "nearby": "Barrios cercanos",
+    "notFound": "Este barrio no existe (ya).",
+    "backToList": "Volver a los barrios",
+    "planHere": "Planificar mudanza aquí",
+    "away": "a {distance} km"
   },
   "companies": {
-    "title": "Empresas de Mudanza",
-    "subtitle": "Encuentra servicios de mudanza confiables en los Países Bajos",
-    "serviceArea": "Área de Servicio",
+    "title": "Empresas de mudanza",
+    "subtitle": "Compara empresas y lee opiniones de otros estudiantes",
+    "filters": {
+      "search": "Buscar",
+      "searchPlaceholder": "Empresa o servicio",
+      "city": "Zona de servicio",
+      "language": "Idioma",
+      "any": "Cualquiera",
+      "sort": "Ordenar por",
+      "sortRating": "Mejor valoradas",
+      "sortPrice": "Precio más bajo",
+      "sortName": "Nombre"
+    },
+    "from": "Desde {price}",
+    "reviews": "Sin opiniones | {count} opinión | {count} opiniones",
+    "serviceAreas": "Zonas de servicio",
+    "services": "Servicios",
+    "languages": "Idiomas",
+    "viewDetails": "Ver detalles",
+    "empty": "Ninguna empresa coincide con tus filtros.",
+    "demoNotice": "Datos de demostración: estas empresas son ficticias."
+  },
+  "companyDetail": {
     "contact": "Contacto",
-    "phone": "Teléfono",
-    "email": "Correo Electrónico",
-    "services": "Servicios Ofrecidos",
-    "languages": "Idiomas Hablados",
-    "empty": "No se encontraron empresas"
+    "website": "Sitio web",
+    "reviewsTitle": "Opiniones",
+    "noReviews": "Aún no hay opiniones. ¡Sé el primero!",
+    "yourReview": "Tu opinión",
+    "writeReview": "Escribir una opinión",
+    "rating": "Valoración",
+    "comment": "Comentario",
+    "commentPlaceholder": "¿Cómo fue tu experiencia?",
+    "submit": "Enviar opinión",
+    "update": "Actualizar opinión",
+    "deleteReview": "Eliminar mi opinión",
+    "signInToReview": "Inicia sesión para escribir una opinión.",
+    "reviewSaved": "¡Gracias! Tu opinión se ha guardado.",
+    "reviewDeleted": "Tu opinión se ha eliminado.",
+    "notFound": "Esta empresa no existe (ya).",
+    "backToList": "Volver a las empresas",
+    "you": "tú"
   },
   "auth": {
-    "welcome": "Bienvenido de Nuevo",
-    "createAccount": "Crear Cuenta",
-    "email": "Correo Electrónico",
+    "welcomeBack": "Bienvenido de nuevo",
+    "createAccount": "Crear cuenta",
+    "signInSubtitle": "Inicia sesión para seguir planificando tu mudanza",
+    "registerSubtitle": "Únete a estudiantes que encuentran su hogar ideal",
+    "name": "Nombre completo",
+    "email": "Correo electrónico",
     "password": "Contraseña",
-    "name": "Nombre Completo",
-    "signIn": "Iniciar Sesión",
-    "register": "Registrarse",
-    "noAccount": "¿No tienes una cuenta?",
-    "hasAccount": "¿Ya tienes una cuenta?",
-    "signInLink": "Iniciar sesión",
-    "registerLink": "Crear una"
+    "phone": "Teléfono",
+    "passwordHint": "Al menos 8 caracteres, con una letra y un número",
+    "signIn": "Iniciar sesión",
+    "signUp": "Crear cuenta",
+    "noAccount": "¿No tienes cuenta?",
+    "haveAccount": "¿Ya tienes cuenta?",
+    "switchToRegister": "Regístrate",
+    "switchToLogin": "Inicia sesión",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "signedIn": "¡Bienvenido de nuevo, {name}!",
+    "registered": "Tu cuenta se ha creado. ¡Bienvenido, {name}!",
+    "signedOut": "Has cerrado sesión."
   },
   "dashboard": {
-    "welcome": "Bienvenido de nuevo",
+    "welcome": "¡Bienvenido de nuevo, {name}!",
+    "subtitle": "Este es un resumen de tu mudanza.",
     "stats": {
-      "totalNotes": "Total de Notas",
-      "activeTasks": "Tareas Activas",
-      "upcomingReminders": "Próximos Recordatorios"
+      "moves": "Mudanzas activas",
+      "tasks": "Tareas hechas",
+      "overdue": "Atrasadas",
+      "notes": "Notas"
     },
-    "notes": {
-      "title": "Tus Notas",
-      "add": "Añadir Nota",
-      "edit": "Editar Nota",
-      "save": "Guardar Nota",
-      "cancel": "Cancelar",
-      "noteTitle": "Título de la Nota",
-      "content": "Contenido",
-      "category": "Categoría",
-      "categories": {
-        "general": "General",
-        "task": "Tarea",
-        "reminder": "Recordatorio",
-        "checklist": "Lista de Verificación"
-      }
+    "nextMove": "Próxima mudanza",
+    "noMove": "Aún no has planificado una mudanza.",
+    "startPlanning": "Empezar a planificar",
+    "openMove": "Abrir plan",
+    "daysLeft": "Hoy | Mañana | En {count} días",
+    "daysAgo": "Hace {count} día | Hace {count} días",
+    "upcoming": "Próximas tareas",
+    "noUpcoming": "No hay tareas pendientes con fecha. 🎉",
+    "notes": "Notas",
+    "newNote": "Nueva nota",
+    "noNotes": "Aún no hay notas. ¡Crea la primera!",
+    "searchNotes": "Buscar notas"
+  },
+  "notes": {
+    "newTitle": "Nueva nota",
+    "editTitle": "Editar nota",
+    "title": "Título",
+    "content": "Contenido",
+    "category": "Categoría",
+    "move": "Mudanza vinculada",
+    "noMove": "Ninguna",
+    "pinned": "Fijar arriba",
+    "pin": "Fijar",
+    "unpin": "Desfijar",
+    "saved": "Nota guardada.",
+    "deleted": "Nota eliminada.",
+    "categories": {
+      "general": "General",
+      "task": "Tarea",
+      "reminder": "Recordatorio",
+      "checklist": "Checklist"
     }
   },
-  "common": {
-    "loading": "Cargando...",
-    "tryAgain": "Intentar de Nuevo",
-    "search": "Buscar",
-    "filter": "Filtrar",
-    "sort": "Ordenar",
-    "perMonth": "por mes",
-    "month": "/mes",
-    "monthShort": "/mes",
-    "km": "km"
+  "plan": {
+    "title": "Planifica tu mudanza",
+    "subtitle": "Crea una mudanza y obtén una checklist personalizada con plazos.",
+    "guestTitle": "Tu planificador de mudanza personal",
+    "guestText": "Inicia sesión para crear mudanzas, seguir tareas con plazos y guardar notas, todo en un solo lugar.",
+    "guestCta": "Inicia sesión para empezar",
+    "features": {
+      "checklist": "Checklist de mudanza neerlandesa generada para ti",
+      "deadlines": "Plazos calculados a partir de la fecha de mudanza",
+      "progress": "Sigue el progreso y el presupuesto",
+      "notes": "Guarda notas por mudanza"
+    },
+    "myMoves": "Mis mudanzas",
+    "newMove": "Nueva mudanza",
+    "noMoves": "Aún no hay mudanzas. ¡Crea tu primer plan!",
+    "form": {
+      "title": "Título",
+      "titlePlaceholder": "p. ej. Mudanza a Utrecht",
+      "moveDate": "Fecha de mudanza",
+      "from": "Desde",
+      "fromPlaceholder": "Ciudad o dirección actual",
+      "to": "Hasta",
+      "toPlaceholder": "Nueva ciudad o dirección",
+      "budget": "Presupuesto (€)",
+      "status": "Estado",
+      "company": "Empresa de mudanza",
+      "neighborhood": "Barrio",
+      "none": "Aún sin decidir",
+      "generateChecklist": "Generar la checklist recomendada",
+      "create": "Crear plan",
+      "created": "¡Tu plan de mudanza está listo!"
+    },
+    "status": {
+      "planning": "Planificando",
+      "in_progress": "En curso",
+      "completed": "Completada",
+      "cancelled": "Cancelada"
+    },
+    "tasksDone": "{done} de {total} tareas hechas"
+  },
+  "move": {
+    "notFound": "Esta mudanza no existe o no es tuya.",
+    "backToPlans": "Volver a mis mudanzas",
+    "editMove": "Editar mudanza",
+    "deleteMove": "Eliminar mudanza",
+    "deleteConfirm": "¿Eliminar esta mudanza con todas sus tareas y notas?",
+    "deleted": "Mudanza eliminada.",
+    "updated": "Mudanza actualizada.",
+    "progress": "Progreso",
+    "budget": "Presupuesto",
+    "company": "Empresa",
+    "neighborhood": "Barrio",
+    "checklist": "Checklist",
+    "addTask": "Añadir tarea",
+    "noTasks": "Aún no hay tareas.",
+    "filterAll": "Todas",
+    "filterOpen": "Pendientes",
+    "filterDone": "Hechas",
+    "overdue": "Atrasada",
+    "due": "Vence {date}",
+    "notes": "Notas de esta mudanza",
+    "task": {
+      "newTitle": "Nueva tarea",
+      "editTitle": "Editar tarea",
+      "title": "Título",
+      "description": "Descripción",
+      "category": "Categoría",
+      "priority": "Prioridad",
+      "dueDate": "Fecha límite",
+      "saved": "Tarea guardada.",
+      "deleted": "Tarea eliminada.",
+      "markDone": "Marcar como hecha",
+      "markOpen": "Marcar como pendiente"
+    },
+    "priorities": {
+      "low": "Baja",
+      "medium": "Media",
+      "high": "Alta"
+    },
+    "categories": {
+      "administration": "Trámites",
+      "housing": "Vivienda",
+      "packing": "Embalaje",
+      "utilities": "Suministros",
+      "transport": "Transporte",
+      "finance": "Finanzas",
+      "other": "Otros"
+    }
+  },
+  "account": {
+    "title": "Configuración de la cuenta",
+    "profile": "Perfil",
+    "profileSaved": "Perfil actualizado.",
+    "preferredLanguage": "Idioma preferido",
+    "security": "Seguridad",
+    "currentPassword": "Contraseña actual",
+    "newPassword": "Nueva contraseña",
+    "changePassword": "Cambiar contraseña",
+    "passwordChanged": "Contraseña cambiada. Se cerró la sesión en otros dispositivos.",
+    "sessions": "Sesiones",
+    "sessionsText": "¿Iniciaste sesión en un dispositivo compartido o perdido? Cierra todas las sesiones.",
+    "logoutAll": "Cerrar sesión en todas partes",
+    "dangerZone": "Zona de peligro",
+    "deleteText": "Elimina permanentemente tu cuenta, mudanzas, tareas, notas y opiniones.",
+    "deleteAccount": "Eliminar cuenta",
+    "deleteConfirmLabel": "Introduce tu contraseña para confirmar",
+    "accountDeleted": "Tu cuenta ha sido eliminada.",
+    "memberSince": "Miembro desde {date}"
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "text": "La página que buscas no existe o se ha movido.",
+    "home": "Ir al inicio"
   },
   "footer": {
-    "tagline": "Mudarse hecho simple.",
-    "product": "PRODUCTO",
-    "resources": "RECURSOS",
-    "company": "EMPRESA",
+    "tagline": "Mudarse, sin complicaciones, para estudiantes en los Países Bajos.",
+    "product": "Producto",
+    "resources": "Recursos",
     "neighborhoods": "Barrios",
     "companies": "Empresas",
-    "planMove": "Planificar Mudanza",
+    "planMove": "Planificar mudanza",
     "github": "GitHub",
-    "documentation": "Documentación",
-    "api": "API",
-    "about": "Acerca de",
-    "contact": "Contacto",
-    "privacy": "Privacidad",
-    "copyright": "Hecho con ❤️ para estudiantes en los Países Bajos."
+    "apiDocs": "Documentación de la API",
+    "copyright": "Hecho con Swift, Vapor y Vue."
   }
 }

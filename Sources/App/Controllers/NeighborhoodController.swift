@@ -1,180 +1,152 @@
-import Vapor
 import Fluent
+import Vapor
 
+/// Public, read-only catalogue of neighbourhoods. Writes are restricted to administrators.
 struct NeighborhoodController: RouteCollection {
-    func boot(routes: RoutesBuilder) throws {
+    func boot(routes: any RoutesBuilder) throws {
         let neighborhoods = routes.grouped("neighborhoods")
-        
-        // CRUD endpoints
         neighborhoods.get(use: index)
-        neighborhoods.post(use: create)
-        neighborhoods.group(":neighborhoodID") { neighborhood in
-            neighborhood.get(use: show)
-            neighborhood.put(use: update)
-            neighborhood.delete(use: delete)
-        }
-        
-        // Special endpoints for students
+        neighborhoods.get("cities", use: cities)
         neighborhoods.get("top-rated", use: topRated)
-        neighborhoods.get("by-city", ":city", use: byCity)
         neighborhoods.get("nearby", use: nearby)
-        neighborhoods.get("affordable", use: affordable)
+        neighborhoods.get(":neighborhoodID", use: show)
+
+        let admin = neighborhoods.grouped(UserBearerAuthenticator(), User.guardMiddleware(), RequireAdminMiddleware())
+        admin.post(use: create)
+        admin.put(":neighborhoodID", use: update)
+        admin.delete(":neighborhoodID", use: delete)
     }
 
-    // Get all neighborhoods
-    func index(req: Request) async throws -> [NeighborhoodDTO] {
-        let neighborhoods = try await Neighborhood.query(on: req.db).all()
-        return neighborhoods.map { NeighborhoodDTO(neighborhood: $0) }
-    }
+    /// GET /neighborhoods?q=&city=&maxRent=&minRating=&sort=rating|rent|name|distance&page=&per=
+    @Sendable
+    func index(req: Request) async throws -> PageResponse<NeighborhoodResponse> {
+        let query = Neighborhood.query(on: req.db)
 
-    // Create new neighborhood
-    func create(req: Request) async throws -> NeighborhoodDTO {
-        let dto = try req.content.decode(NeighborhoodDTO.self)
-        
-        let neighborhood = Neighborhood(
-            name: dto.name,
-            city: dto.city,
-            description: dto.description,
-            latitude: dto.latitude,
-            longitude: dto.longitude,
-            studentRating: dto.studentRating,
-            averageRent: dto.averageRent,
-            universityDistance: dto.universityDistance,
-            transportScore: dto.transportScore,
-            safetyRating: dto.safetyRating,
-            amenities: dto.amenitiesString(),
-            tags: dto.tagsString()
-        )
-
-        try await neighborhood.save(on: req.db)
-        return NeighborhoodDTO(neighborhood: neighborhood)
-    }
-
-    // Get specific neighborhood
-    func show(req: Request) async throws -> NeighborhoodDTO {
-        guard let neighborhood = try await Neighborhood.find(
-            req.parameters.get("neighborhoodID"),
-            on: req.db
-        ) else {
-            throw Abort(.notFound)
+        if let term = req.query[String.self, at: "q"]?.trimmed, !term.isEmpty {
+            let pattern = likePattern(containing: String(term.prefix(100)))
+            query.group(.or) { group in
+                group.filter(\.$name, .custom("ILIKE"), pattern)
+                group.filter(\.$city, .custom("ILIKE"), pattern)
+            }
         }
-        return NeighborhoodDTO(neighborhood: neighborhood)
-    }
-
-    // Update neighborhood
-    func update(req: Request) async throws -> NeighborhoodDTO {
-        guard let neighborhood = try await Neighborhood.find(
-            req.parameters.get("neighborhoodID"),
-            on: req.db
-        ) else {
-            throw Abort(.notFound)
+        if let city = req.query[String.self, at: "city"]?.trimmed, !city.isEmpty {
+            query.filter(\.$city == city)
         }
-        
-        let dto = try req.content.decode(NeighborhoodDTO.self)
-        
-        neighborhood.name = dto.name
-        neighborhood.city = dto.city
-        neighborhood.description = dto.description
-        neighborhood.latitude = dto.latitude
-        neighborhood.longitude = dto.longitude
-        neighborhood.studentRating = dto.studentRating
-        neighborhood.averageRent = dto.averageRent
-        neighborhood.universityDistance = dto.universityDistance
-        neighborhood.transportScore = dto.transportScore
-        neighborhood.safetyRating = dto.safetyRating
-        neighborhood.amenities = dto.amenitiesString()
-        neighborhood.tags = dto.tagsString()
-        
-        try await neighborhood.save(on: req.db)
-        return NeighborhoodDTO(neighborhood: neighborhood)
+        if let maxRent = req.query[Double.self, at: "maxRent"] {
+            query.filter(\.$averageRent <= maxRent)
+        }
+        if let minRating = req.query[Double.self, at: "minRating"] {
+            query.filter(\.$studentRating >= minRating)
+        }
+
+        switch req.query[String.self, at: "sort"] ?? "rating" {
+        case "rent":
+            query.sort(\.$averageRent, .ascending)
+        case "name":
+            query.sort(\.$name, .ascending)
+        default:
+            query.sort(\.$studentRating, .descending)
+        }
+        // Deterministic order across pages.
+        query.sort(\.$name, .ascending).sort(\.$id, .ascending)
+
+        return try await query.paginated(req.pageRequest(defaultPer: 12, maxPer: 50)) { try NeighborhoodResponse($0) }
     }
 
-    // Delete neighborhood
+    /// GET /neighborhoods/cities: distinct cities, for filter dropdowns.
+    @Sendable
+    func cities(req: Request) async throws -> [String] {
+        let cities = try await Neighborhood.query(on: req.db).unique().all(\.$city)
+        return Array(Set(cities)).sorted()
+    }
+
+    /// GET /neighborhoods/top-rated?limit=
+    @Sendable
+    func topRated(req: Request) async throws -> [NeighborhoodResponse] {
+        let limit = min(max(req.query[Int.self, at: "limit"] ?? 6, 1), 50)
+        return try await Neighborhood.query(on: req.db)
+            .filter(\.$studentRating != nil)
+            .sort(\.$studentRating, .descending)
+            .sort(\.$name, .ascending)
+            .limit(limit)
+            .all()
+            .map { try NeighborhoodResponse($0) }
+    }
+
+    /// GET /neighborhoods/nearby?lat=&lon=&radius=&excludeID=
+    ///
+    /// A bounding box narrows candidates in SQL, then exact haversine distances
+    /// are computed in Swift and results are returned closest first.
+    @Sendable
+    func nearby(req: Request) async throws -> [NeighborhoodResponse] {
+        guard let lat = req.query[Double.self, at: "lat"], (-90...90).contains(lat),
+              let lon = req.query[Double.self, at: "lon"], (-180...180).contains(lon)
+        else {
+            throw Abort(.badRequest, reason: "Query parameters 'lat' (-90...90) and 'lon' (-180...180) are required.")
+        }
+        let radius = min(max(req.query[Double.self, at: "radius"] ?? 5, 0.1), 200)
+        let excludeID = req.query[String.self, at: "excludeID"].flatMap(UUID.init(uuidString:))
+        let box = Geo.boundingBox(lat: lat, lon: lon, radiusKm: radius)
+
+        let query = Neighborhood.query(on: req.db)
+            .filter(\.$latitude >= box.minLat).filter(\.$latitude <= box.maxLat)
+            .filter(\.$longitude >= box.minLon).filter(\.$longitude <= box.maxLon)
+        if let excludeID {
+            query.filter(\.$id != excludeID)
+        }
+
+        return try await query.all()
+            .map { ($0, Geo.distanceKm(lat1: lat, lon1: lon, lat2: $0.latitude, lon2: $0.longitude)) }
+            .filter { $0.1 <= radius }
+            .sorted { $0.1 < $1.1 }
+            .prefix(20)
+            .map { try NeighborhoodResponse($0.0, distanceKm: $0.1) }
+    }
+
+    @Sendable
+    func show(req: Request) async throws -> NeighborhoodResponse {
+        try await NeighborhoodResponse(find(req))
+    }
+
+    @Sendable
+    func create(req: Request) async throws -> Response {
+        try NeighborhoodInput.validate(content: req)
+        let input = try req.content.decode(NeighborhoodInput.self)
+        let neighborhood = Neighborhood()
+        try input.apply(to: neighborhood)
+        try await save(neighborhood, on: req)
+        return try await NeighborhoodResponse(neighborhood).encodeResponse(status: .created, for: req)
+    }
+
+    @Sendable
+    func update(req: Request) async throws -> NeighborhoodResponse {
+        let neighborhood = try await find(req)
+        try NeighborhoodInput.validate(content: req)
+        try req.content.decode(NeighborhoodInput.self).apply(to: neighborhood)
+        try await save(neighborhood, on: req)
+        return try NeighborhoodResponse(neighborhood)
+    }
+
+    @Sendable
     func delete(req: Request) async throws -> HTTPStatus {
-        guard let neighborhood = try await Neighborhood.find(
-            req.parameters.get("neighborhoodID"),
-            on: req.db
-        ) else {
-            throw Abort(.notFound)
-        }
-        
-        try await neighborhood.delete(on: req.db)
+        try await find(req).delete(on: req.db)
         return .noContent
     }
 
-    // Get top-rated neighborhoods for students
-    func topRated(req: Request) async throws -> [NeighborhoodDTO] {
-        let limit = req.query[Int.self, at: "limit"] ?? 10
-        
-        let neighborhoods = try await Neighborhood.query(on: req.db)
-            .sort(\.$studentRating, .descending)
-            .limit(limit)
-            .all()
-        
-        return neighborhoods.map { NeighborhoodDTO(neighborhood: $0) }
-    }
+    // MARK: - Helpers
 
-    // Get neighborhoods by city
-    func byCity(req: Request) async throws -> [NeighborhoodDTO] {
-        guard let city = req.parameters.get("city") else {
-            throw Abort(.badRequest)
+    private func find(_ req: Request) async throws -> Neighborhood {
+        guard let neighborhood = try await Neighborhood.find(req.uuidParameter("neighborhoodID"), on: req.db) else {
+            throw Abort(.notFound, reason: "Neighborhood not found.")
         }
-        
-        let neighborhoods = try await Neighborhood.query(on: req.db)
-            .filter(\.$city == city)
-            .all()
-        
-        return neighborhoods.map { NeighborhoodDTO(neighborhood: $0) }
+        return neighborhood
     }
 
-    // Get neighborhoods near coordinates
-    func nearby(req: Request) async throws -> [NeighborhoodDTO] {
-        guard let lat = req.query[Double.self, at: "lat"],
-              let lon = req.query[Double.self, at: "lon"] else {
-            throw Abort(.badRequest, reason: "Missing lat or lon query parameters")
+    private func save(_ neighborhood: Neighborhood, on req: Request) async throws {
+        do {
+            try await neighborhood.save(on: req.db)
+        } catch let error as any DatabaseError where error.isConstraintFailure {
+            throw Abort(.conflict, reason: "A neighborhood with this name already exists in \(neighborhood.city).")
         }
-        
-        let radius = req.query[Double.self, at: "radius"] ?? 5.0 // default 5km
-        
-        // Get all neighborhoods and filter by distance
-        let allNeighborhoods = try await Neighborhood.query(on: req.db).all()
-        
-        let nearbyNeighborhoods = allNeighborhoods.filter { neighborhood in
-            let distance = calculateDistance(
-                lat1: lat, lon1: lon,
-                lat2: neighborhood.latitude, lon2: neighborhood.longitude
-            )
-            return distance <= radius
-        }
-        
-        return nearbyNeighborhoods.map { NeighborhoodDTO(neighborhood: $0) }
-    }
-
-    // Get affordable neighborhoods for students
-    func affordable(req: Request) async throws -> [NeighborhoodDTO] {
-        let maxRent = req.query[Double.self, at: "maxRent"] ?? 800.0
-        
-        let neighborhoods = try await Neighborhood.query(on: req.db)
-            .filter(\.$averageRent <= maxRent)
-            .sort(\.$averageRent, .ascending)
-            .all()
-        
-        return neighborhoods.map { NeighborhoodDTO(neighborhood: $0) }
-    }
-
-    // Helper function to calculate distance between two coordinates (Haversine formula)
-    private func calculateDistance(lat1: Double, lon1: Double, lat2: Double, lon2: Double) -> Double {
-        let earthRadius = 6371.0 // km
-        
-        let dLat = (lat2 - lat1) * .pi / 180.0
-        let dLon = (lon2 - lon1) * .pi / 180.0
-        
-        let a = sin(dLat / 2) * sin(dLat / 2) +
-                cos(lat1 * .pi / 180.0) * cos(lat2 * .pi / 180.0) *
-                sin(dLon / 2) * sin(dLon / 2)
-        
-        let c = 2 * atan2(sqrt(a), sqrt(1 - a))
-        
-        return earthRadius * c
     }
 }
