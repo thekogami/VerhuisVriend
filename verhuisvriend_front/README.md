@@ -25,12 +25,14 @@ npm run lint:check   # eslint, no auto-fix
 npm run build        # type-check + production build into dist/
 ```
 
-The two environment variables are optional; see `env.d.ts`.
+Environment variables are read at build time; see [`.env.example`](.env.example) and `env.d.ts`. They end up in the public bundle, so never put secrets in them.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `VITE_API_BASE_URL` | `/api/v1` | API base URL. The same-origin default works behind the dev proxy and behind nginx. |
 | `VITE_API_PROXY_TARGET` | `http://127.0.0.1:8080` | Where the dev server proxies `/api`. |
+| `VITE_MAP_TILE_URL`, `VITE_MAP_ATTRIBUTION` | OpenStreetMap tile server | Map tiles. Use your own provider for real traffic and allow it in the CSP in `nginx.conf`. |
+| `VITE_LEGAL_NAME`, `VITE_LEGAL_ADDRESS`, `VITE_LEGAL_EMAIL`, `VITE_LEGAL_KVK`, `VITE_LEGAL_VAT`, `VITE_HOSTING_PROVIDER` | Placeholders | Operator details shown on the legal pages. Until all are set, those pages show a "draft" banner. In Docker they are passed as build args from the root `.env`. |
 
 ## Structure
 
@@ -39,12 +41,20 @@ src/
 ├── components/   Layout (header, footer), feedback (toasts, AsyncState), forms, cards, map, modal
 ├── composables/  useFormat: locale-aware currency, date and number formatting
 ├── i18n/         Locale files (en is the schema; a test enforces that every locale matches it)
+├── legal/        Operator details (from env) and the legal documents (privacy, terms, review policy, legal notice, attributions)
 ├── router/       Routes, auth guard, page titles
 ├── services/     http.ts (axios + error mapping) and api.ts (typed endpoint clients and DTOs)
 ├── stores/       auth (session) and toast
 ├── utils/        Date helpers (calendar dates ↔ API timestamps) and safe redirects
-└── views/        Home, Neighborhoods (+ detail), Companies (+ detail), Plan, Move detail, Dashboard, Account, Auth
+└── views/        Home, Neighborhoods (+ detail), Companies (+ detail, form), Plan, Move detail, Dashboard,
+                  Account, Auth, Admin (moderation), Legal
 ```
+
+## Legal texts
+
+The legal documents in `src/legal/documents.ts` are written in English only and rendered as plain text. They are drafts and must be reviewed by a lawyer before launch. When they change materially, bump `LEGAL_VERSION` in `src/legal/operator.ts` together with `TERMS_VERSION` on the API.
+
+Data shown in the app must keep its attribution: CBS (CC BY 4.0) next to neighborhood figures, and "© OpenStreetMap contributors" on maps and imported companies.
 
 ## Security notes
 

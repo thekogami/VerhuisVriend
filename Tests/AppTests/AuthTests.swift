@@ -30,6 +30,45 @@ extension APITests {
             }
         }
 
+        @Test("Registration requires accepting the terms and records the accepted version")
+        func termsAcceptance() async throws {
+            try await withApp { app in
+                var body = RegisterBody(email: "terms@example.com")
+                body.acceptTerms = false
+                let refused = try await app.send(.POST, "api/v1/auth/register", token: nil, body: body).status
+                #expect(refused == .unprocessableEntity)
+
+                try await app.registerUser(email: "terms@example.com")
+                let userLookup = try await User.query(on: app.db).filter(\.$email == "terms@example.com").first()
+                let user = try #require(userLookup)
+                #expect(user.termsVersion == app.appConfig.termsVersion)
+                #expect(user.termsAcceptedAt != nil)
+            }
+        }
+
+        @Test("Users can export all their personal data as a JSON download")
+        func dataExport() async throws {
+            try await withApp { app in
+                let session = try await app.registerUser(email: "export@example.com")
+                let move = MoveInput(title: "To Utrecht", moveDate: futureMoveDate(), fromLocation: "A", toLocation: "B",
+                                     generateChecklist: true)
+                let created = try await app.send(.POST, "api/v1/moves", token: session.token, body: move).status
+                #expect(created == .created)
+
+                let res = try await app.send(.GET, "api/v1/users/me/export", token: session.token)
+                #expect(res.status == .ok)
+                #expect(res.headers.first(name: .contentDisposition)?.contains("attachment") == true)
+                let export = try res.content.decode(DataExportResponse.self)
+                #expect(export.profile.email == "export@example.com")
+                #expect(export.moves.count == 1)
+                #expect(export.moves.first?.tasks.isEmpty == false)
+                #expect(export.sessions.count == 1)
+
+                let anonymous = try await app.send(.GET, "api/v1/users/me/export").status
+                #expect(anonymous == .unauthorized)
+            }
+        }
+
         @Test("Email uniqueness is case-insensitive")
         func duplicateEmail() async throws {
             try await withApp { app in

@@ -11,6 +11,7 @@ func routes(_ app: Application) throws {
     let config = app.appConfig
     let apiLimiter = RateLimiter(limit: config.apiRateLimit, window: config.apiRateLimitWindow)
     let authLimiter = RateLimiter(limit: config.authRateLimit, window: config.authRateLimitWindow)
+    let submissionLimiter = RateLimiter(limit: config.submissionRateLimit, window: 3_600)
 
     app.get { _ in
         APIInfo(name: "VerhuisVriend API", version: "v1", basePath: "/api/v1")
@@ -26,7 +27,7 @@ func routes(_ app: Application) throws {
     try api.register(collection: HealthController())
     try api.register(collection: AuthController(authRateLimiter: authLimiter))
     try api.register(collection: NeighborhoodController())
-    try api.register(collection: CompanyController())
+    try api.register(collection: CompanyController(submissionRateLimiter: submissionLimiter))
     try api.register(collection: MoveController())
     try api.register(collection: NoteController())
     try api.register(collection: AdminController())

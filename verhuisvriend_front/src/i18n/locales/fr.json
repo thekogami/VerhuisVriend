@@ -10,7 +10,8 @@
     "logout": "Se déconnecter",
     "toggleMenu": "Ouvrir/fermer le menu",
     "language": "Langue",
-    "skipToContent": "Aller au contenu"
+    "skipToContent": "Aller au contenu",
+    "admin": "Modération"
   },
   "common": {
     "loading": "Chargement…",
@@ -32,7 +33,8 @@
     "next": "Suivant",
     "pageOf": "Page {page} sur {total}",
     "confirmDelete": "Êtes-vous sûr ? Cette action est irréversible.",
-    "results": "{count} résultat | {count} résultats"
+    "results": "{count} résultat | {count} résultats",
+    "change": "Modifier"
   },
   "errors": {
     "generic": "Une erreur s'est produite. Veuillez réessayer.",
@@ -45,19 +47,21 @@
   "home": {
     "hero": {
       "title": "Déménager, en toute simplicité.",
-      "subtitle": "Trouvez le quartier idéal, comparez les déménageurs et planifiez chaque étape de votre déménagement aux Pays-Bas.",
+      "subtitle": "Comparez tous les quartiers des Pays-Bas grâce aux statistiques officielles, trouvez de vraies entreprises de déménagement et planifiez chaque étape de votre déménagement.",
       "explore": "Explorer les quartiers",
       "plan": "Planifier mon déménagement"
     },
     "stats": {
       "neighborhoods": "Quartiers",
-      "cities": "Villes étudiantes",
-      "companies": "Déménageurs"
+      "companies": "Déménageurs",
+      "label": "Chiffres clés",
+      "municipalities": "Communes"
     },
     "neighborhoods": {
-      "title": "Meilleurs quartiers étudiants",
-      "subtitle": "Notés sur le loyer, la sécurité, les transports et la vie étudiante",
-      "viewAll": "Voir tous les quartiers"
+      "title": "Près de la gare",
+      "subtitle": "Les quartiers les plus proches en moyenne d’une gare, selon les données du CBS",
+      "viewAll": "Voir tous les quartiers",
+      "empty": "Aucune donnée de quartier n’a encore été importée."
     },
     "features": {
       "title": "Tout ce qu'il vous faut",
@@ -67,20 +71,20 @@
         "description": "Explorez les quartiers sur la carte et découvrez ce qu'il y a autour."
       },
       "companies": {
-        "title": "Entreprises notées",
-        "description": "Comparez des déménageurs notés par des étudiants comme vous."
+        "title": "De vraies entreprises",
+        "description": "Des déménageurs issus d’OpenStreetMap et des entreprises elles-mêmes, évalués par ceux qui ont déménagé avec eux."
       },
       "planning": {
         "title": "Checklist intelligente",
         "description": "Obtenez une checklist de déménagement néerlandaise avec échéances, du préavis à l'inscription à la gemeente."
       },
       "budget": {
-        "title": "Petit budget",
-        "description": "Filtrez les quartiers par loyer et suivez votre budget de déménagement."
+        "title": "Données officielles",
+        "description": "Valeur des logements, part de locatif et distances aux gares, commerces et écoles, fournies par l’institut statistique néerlandais (CBS)."
       },
       "multilingual": {
         "title": "Multilingue",
-        "description": "Disponible en six langues pour les étudiants internationaux."
+        "description": "Disponible en six langues pour tous ceux qui déménagent vers ou aux Pays-Bas."
       },
       "secure": {
         "title": "Privé et sécurisé",
@@ -95,43 +99,57 @@
   },
   "neighborhoods": {
     "title": "Trouvez votre quartier",
-    "subtitle": "Découvrez des quartiers adaptés aux étudiants partout aux Pays-Bas",
+    "subtitle": "Statistiques officielles pour chaque quartier des Pays-Bas",
     "filters": {
       "search": "Recherche",
-      "searchPlaceholder": "Nom ou ville",
-      "city": "Ville",
-      "allCities": "Toutes les villes",
-      "maxRent": "Loyer max. (€)",
-      "minRating": "Note min.",
-      "any": "Toutes",
+      "searchPlaceholder": "Quartier, commune ou code",
       "sort": "Trier par",
-      "sortRating": "Mieux notés",
-      "sortRent": "Loyer le plus bas",
       "sortName": "Nom",
-      "clear": "Effacer les filtres"
+      "clear": "Effacer les filtres",
+      "municipality": "Commune",
+      "allMunicipalities": "Toutes les communes",
+      "maxHomeValue": "Valeur moy. max. du logement (€)",
+      "maxStationKm": "Max. km jusqu’à une gare",
+      "sortPopulation": "Plus d’habitants",
+      "sortHomeValue": "Valeur de logement la plus basse",
+      "sortStation": "Plus proche d’une gare"
     },
-    "empty": "Aucun quartier ne correspond à vos filtres."
+    "empty": "Aucun quartier ne correspond à vos filtres.",
+    "attribution": "Source : CBS — Kerncijfers wijken en buurten, via PDOK (CC BY 4.0)."
   },
   "neighborhoodDetail": {
     "back": "Retour",
     "location": "Emplacement",
     "about": "À propos",
-    "averageRent": "Loyer moyen",
-    "studentRating": "Note étudiante",
-    "safety": "Sécurité",
-    "transport": "Transports en commun",
-    "universityDistance": "Distance de l'université",
-    "amenities": "Équipements",
-    "tags": "Caractéristiques",
     "nearby": "Quartiers à proximité",
     "notFound": "Ce quartier n'existe pas (ou plus).",
     "backToList": "Retour aux quartiers",
     "planHere": "Planifier un déménagement ici",
-    "away": "à {distance} km"
+    "away": "à {distance} km",
+    "housing": "Logement",
+    "people": "Habitants",
+    "homeValue": "Valeur moyenne des logements (WOZ)",
+    "rentalHomes": "Logements locatifs",
+    "ownerOccupied": "Logements en propriété",
+    "population": "Habitants",
+    "density": "Densité de population",
+    "densityUnit": "par km²",
+    "singleHouseholds": "Ménages d’une personne",
+    "age15to24": "15–24 ans",
+    "age25to44": "25–44 ans",
+    "distances": "Distance moyenne jusqu’à",
+    "trainStation": "Gare",
+    "supermarket": "Grand supermarché",
+    "gp": "Cabinet de médecin généraliste",
+    "primarySchool": "École primaire",
+    "daycare": "Crèche",
+    "source": "Source : {source}.",
+    "rentalShare": "{pct} % de logements locatifs",
+    "moversHere": "Déménageurs dans la région"
   },
   "companies": {
     "title": "Déménageurs",
-    "subtitle": "Comparez les entreprises et lisez les avis d'autres étudiants",
+    "subtitle": "De vraies entreprises de déménagement aux Pays-Bas. Les fiches vérifiées sont gérées par l’entreprise elle-même.",
     "filters": {
       "search": "Recherche",
       "searchPlaceholder": "Entreprise ou service",
@@ -141,7 +159,8 @@
       "sort": "Trier par",
       "sortRating": "Mieux notés",
       "sortPrice": "Prix le plus bas",
-      "sortName": "Nom"
+      "sortName": "Nom",
+      "verifiedOnly": "Vérifiées uniquement"
     },
     "from": "À partir de {price}",
     "reviews": "Aucun avis | {count} avis | {count} avis",
@@ -150,7 +169,15 @@
     "languages": "Langues",
     "viewDetails": "Voir les détails",
     "empty": "Aucune entreprise ne correspond à vos filtres.",
-    "demoNotice": "Données de démonstration : ces entreprises sont fictives."
+    "suggest": "Proposer une entreprise",
+    "verified": "Vérifiée",
+    "verifiedHint": "L’entreprise a confirmé cette fiche avec son numéro KvK.",
+    "unverified": "Non vérifiée",
+    "unverifiedHint": "Pas (encore) confirmée par l’entreprise. Les informations peuvent être obsolètes.",
+    "statusPending": "En attente de modération",
+    "statusRejected": "Refusée",
+    "managedByYou": "Gérée par vous",
+    "osmAttribution": "Fiches importées : © contributeurs OpenStreetMap (ODbL)."
   },
   "companyDetail": {
     "contact": "Contact",
@@ -170,13 +197,43 @@
     "reviewDeleted": "Votre avis a été supprimé.",
     "notFound": "Cette entreprise n'existe pas (ou plus).",
     "backToList": "Retour aux déménageurs",
-    "you": "vous"
+    "you": "vous",
+    "verifiedMove": "Déménagement vérifié",
+    "verifiedMoveHint": "L’auteur a terminé un déménagement avec cette entreprise dans le planificateur VerhuisVriend.",
+    "reviewHint": "Soyez honnête et factuel et n’incluez pas de données personnelles. Les avis suivent notre politique d’avis.",
+    "reviewPolicy": "Fonctionnement des avis",
+    "report": "Signaler",
+    "reportTitle": "Signaler cet avis",
+    "reportReason": "Motif",
+    "reportDetails": "Détails",
+    "reportSubmit": "Envoyer le signalement",
+    "reportSent": "Merci. Un modérateur va l’examiner.",
+    "reasons": {
+      "fake": "Faux ou non fondé sur une expérience réelle",
+      "offensive": "Insultant ou discriminatoire",
+      "spam": "Spam ou publicité",
+      "conflict_of_interest": "Rédigé par l’entreprise ou un concurrent",
+      "personal_data": "Contient des données personnelles",
+      "other": "Autre chose"
+    },
+    "claimTitle": "C’est votre entreprise ?",
+    "claimText": "Revendiquez cette fiche pour la tenir à jour et obtenir le badge Vérifiée. Nous vérifions votre numéro KvK au registre de la Chambre de commerce avant d’approuver.",
+    "claimButton": "Revendiquer cette fiche",
+    "claimSubmit": "Envoyer la demande",
+    "claimSent": "Demande reçue. Un modérateur va l’examiner.",
+    "jobTitle": "Votre fonction dans l’entreprise",
+    "claimMessage": "Message pour le modérateur",
+    "editListing": "Modifier la fiche",
+    "listingSaved": "Fiche enregistrée.",
+    "pendingNotice": "Cette fiche est en attente de modération et n’est visible que par vous.",
+    "unverifiedOsmNotice": "Cette fiche provient d’OpenStreetMap et n’a pas été confirmée par l’entreprise. Les coordonnées peuvent être obsolètes.",
+    "unverifiedNotice": "Cette fiche n’a pas encore été confirmée par l’entreprise."
   },
   "auth": {
     "welcomeBack": "Bon retour",
     "createAccount": "Créer un compte",
     "signInSubtitle": "Connectez-vous pour continuer à planifier votre déménagement",
-    "registerSubtitle": "Rejoignez les étudiants qui trouvent leur logement idéal",
+    "registerSubtitle": "Rejoignez celles et ceux qui trouvent leur nouveau chez-soi aux Pays-Bas",
     "name": "Nom complet",
     "email": "E-mail",
     "password": "Mot de passe",
@@ -192,7 +249,11 @@
     "hidePassword": "Masquer le mot de passe",
     "signedIn": "Bon retour, {name} !",
     "registered": "Votre compte a été créé. Bienvenue, {name} !",
-    "signedOut": "Vous avez été déconnecté."
+    "signedOut": "Vous avez été déconnecté.",
+    "acceptTerms": "J’accepte les {terms} et j’ai lu la {privacy}.",
+    "termsLink": "Conditions d’utilisation",
+    "privacyLink": "Politique de confidentialité",
+    "mustAcceptTerms": "Veuillez accepter les Conditions d’utilisation pour créer un compte."
   },
   "dashboard": {
     "welcome": "Bon retour, {name} !",
@@ -266,7 +327,9 @@
       "none": "Pas encore décidé",
       "generateChecklist": "Générer la checklist recommandée",
       "create": "Créer le plan",
-      "created": "Votre plan de déménagement est prêt !"
+      "created": "Votre plan de déménagement est prêt !",
+      "searchNeighborhood": "Rechercher un quartier ou une commune",
+      "searchCompany": "Rechercher une entreprise de déménagement"
     },
     "status": {
       "planning": "En préparation",
@@ -339,11 +402,16 @@
     "sessionsText": "Connecté sur un appareil partagé ou perdu ? Déconnectez toutes les sessions.",
     "logoutAll": "Se déconnecter partout",
     "dangerZone": "Zone de danger",
-    "deleteText": "Supprimez définitivement votre compte, vos déménagements, tâches, notes et avis.",
+    "deleteText": "Supprimez définitivement votre compte, vos déménagements, tâches, notes, avis et revendications.",
     "deleteAccount": "Supprimer le compte",
     "deleteConfirmLabel": "Saisissez votre mot de passe pour confirmer",
     "accountDeleted": "Votre compte a été supprimé.",
-    "memberSince": "Membre depuis le {date}"
+    "memberSince": "Membre depuis le {date}",
+    "dataTitle": "Vos données",
+    "dataText": "Téléchargez une copie de toutes les données personnelles que nous conservons à votre sujet, dans un format lisible par machine (JSON).",
+    "exportButton": "Télécharger mes données",
+    "exported": "Vos données ont été téléchargées.",
+    "myCompanies": "Mes fiches d’entreprise"
   },
   "notFound": {
     "title": "Page introuvable",
@@ -351,7 +419,7 @@
     "home": "Retour à l'accueil"
   },
   "footer": {
-    "tagline": "Déménager en toute simplicité pour les étudiants aux Pays-Bas.",
+    "tagline": "Déménager aux Pays-Bas, en toute simplicité.",
     "product": "Produit",
     "resources": "Ressources",
     "neighborhoods": "Quartiers",
@@ -359,6 +427,61 @@
     "planMove": "Planifier",
     "github": "GitHub",
     "apiDocs": "Documentation de l'API",
-    "copyright": "Conçu avec Swift, Vapor et Vue."
+    "copyright": "Conçu avec Swift, Vapor et Vue.",
+    "legal": "Mentions juridiques",
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d’utilisation",
+    "reviewPolicy": "Fonctionnement des avis",
+    "imprint": "Mentions légales",
+    "attributions": "Sources de données et licences",
+    "dataAttribution": "Statistiques : CBS (CC BY 4.0) · Cartes et données d’entreprises : © contributeurs OpenStreetMap (ODbL)"
+  },
+  "companyForm": {
+    "suggestTitle": "Proposer une entreprise de déménagement",
+    "suggestText": "Il manque une entreprise de déménagement ? Ajoutez-la et un modérateur la publiera après une courte vérification.",
+    "name": "Nom de l’entreprise",
+    "description": "Description",
+    "website": "Site web",
+    "kvkNumber": "Numéro KvK",
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "address": "Rue et numéro",
+    "postcode": "Code postal",
+    "city": "Ville",
+    "serviceAreas": "Zones desservies",
+    "services": "Services proposés",
+    "languages": "Langues parlées",
+    "startingPrice": "Prix à partir de (€)",
+    "listHint": "Séparez plusieurs valeurs par des virgules.",
+    "submit": "Envoyer pour vérification",
+    "submitted": "Merci ! Votre proposition apparaîtra après modération."
+  },
+  "admin": {
+    "title": "Modération",
+    "subtitle": "Examinez les revendications, les nouvelles fiches et les avis signalés.",
+    "tabs": {
+      "claims": "Revendications",
+      "companies": "Nouvelles fiches",
+      "reports": "Avis signalés"
+    },
+    "empty": "Rien à examiner. 🎉",
+    "approve": "Approuver",
+    "reject": "Refuser",
+    "dismiss": "Conserver l’avis",
+    "hideReview": "Masquer l’avis",
+    "done": "Enregistré.",
+    "claimant": "Demandeur",
+    "checkKvk": "Vérifier au registre KvK",
+    "viewCompany": "Voir l’entreprise",
+    "sources": {
+      "osm": "OpenStreetMap",
+      "submission": "Proposition d’utilisateur",
+      "admin": "Administrateur"
+    }
+  },
+  "legal": {
+    "englishOnly": "Les documents juridiques sont disponibles uniquement en anglais.",
+    "lastUpdated": "Dernière mise à jour : {date}",
+    "draftNotice": "Brouillon : les informations légales de l’exploitant n’ont pas encore été renseignées."
   }
 }

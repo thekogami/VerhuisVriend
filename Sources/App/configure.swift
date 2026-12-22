@@ -48,18 +48,26 @@ public func configure(_ app: Application) async throws {
     // MARK: Database
     app.databases.use(.postgres(configuration: try databaseConfiguration(for: app.environment)), as: .psql)
 
+    // Outbound HTTP (data imports): bounded timeouts so a stalled upstream cannot hang a job.
+    app.http.client.configuration.timeout = .init(connect: .seconds(15), read: .seconds(180))
+
+    // MARK: Commands: `swift run App import-neighborhoods` / `import-companies --file ...`
+    app.asyncCommands.use(ImportNeighborhoodsCommand(), as: "import-neighborhoods")
+    app.asyncCommands.use(ImportCompaniesCommand(), as: "import-companies")
+
     // MARK: Migrations
     app.migrations.add(CreateUser())
     app.migrations.add(CreateUserToken())
     app.migrations.add(CreateNeighborhood())
     app.migrations.add(CreateCompany())
     app.migrations.add(CreateCompanyReview())
+    app.migrations.add(CreateCompanyClaim())
+    app.migrations.add(CreateReviewReport())
     app.migrations.add(CreateMove())
     app.migrations.add(CreateMoveTask())
     app.migrations.add(CreateNote())
     app.migrations.add(CreateIndexes())
-    app.migrations.add(SeedNeighborhoods())
-    app.migrations.add(SeedCompanies())
+    // No seed data: neighborhoods and companies come from the official import commands.
 
     if config.autoMigrate, app.environment != .testing {
         try await app.autoMigrate()
@@ -68,7 +76,7 @@ public func configure(_ app: Application) async throws {
     // MARK: Routes
     try routes(app)
 
-    if app.environment != .testing, !CommandLine.arguments.contains("migrate") {
+    if app.environment != .testing, !CommandLine.arguments.contains(where: { ["migrate", "import-neighborhoods", "import-companies"].contains($0) }) {
         await AdminBootstrap.run(app)
     }
 }

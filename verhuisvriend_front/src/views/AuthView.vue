@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
@@ -19,7 +19,7 @@ const isLogin = ref(route.query.mode !== 'register')
 const loading = ref(false)
 const error = ref('')
 const showPassword = ref(false)
-const form = reactive({ name: '', email: '', password: '', phone: '' })
+const form = reactive({ name: '', email: '', password: '', phone: '', acceptTerms: false })
 
 /** Mirrors the server policy so users get instant feedback (the server remains authoritative). */
 const passwordValid = computed(
@@ -37,6 +37,10 @@ async function handleSubmit() {
     error.value = t('auth.passwordHint')
     return
   }
+  if (!isLogin.value && !form.acceptTerms) {
+    error.value = t('auth.mustAcceptTerms')
+    return
+  }
   loading.value = true
   try {
     if (isLogin.value) {
@@ -50,6 +54,7 @@ async function handleSubmit() {
         password: form.password,
         phone: form.phone.trim() || undefined,
         preferredLocale: locale.value,
+        acceptTerms: form.acceptTerms,
       })
       toast.success(t('auth.registered', { name: auth.user?.name ?? '' }))
     }
@@ -110,7 +115,19 @@ async function handleSubmit() {
           <input id="phone" v-model="form.phone" class="input" type="tel" autocomplete="tel" maxlength="32" placeholder="+31 6 12345678" />
         </div>
 
-        <button type="submit" class="btn btn-primary btn-lg btn-block" :disabled="loading">
+        <label v-if="!isLogin" class="checkbox terms">
+          <input v-model="form.acceptTerms" type="checkbox" required />
+          <i18n-t keypath="auth.acceptTerms" tag="span" scope="global">
+            <template #terms>
+              <RouterLink to="/legal/terms" target="_blank">{{ $t('auth.termsLink') }}</RouterLink>
+            </template>
+            <template #privacy>
+              <RouterLink to="/legal/privacy" target="_blank">{{ $t('auth.privacyLink') }}</RouterLink>
+            </template>
+          </i18n-t>
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block" :disabled="loading || (!isLogin && !form.acceptTerms)">
           <span v-if="loading" class="spinner spinner-sm" aria-hidden="true" />
           {{ isLogin ? $t('auth.signIn') : $t('auth.signUp') }}
         </button>
@@ -170,6 +187,12 @@ async function handleSubmit() {
   right: 4px;
   top: 50%;
   transform: translateY(-50%);
+}
+
+.terms {
+  align-items: flex-start;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
 }
 
 .hint.ok {

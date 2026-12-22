@@ -57,6 +57,14 @@ services:
     image: verhuis-vriend-web:latest
     build:
       context: ./verhuisvriend_front
+      # Operator details for the legal pages (public values, baked into the bundle).
+      args:
+        VITE_LEGAL_NAME: ${VITE_LEGAL_NAME:-}
+        VITE_LEGAL_ADDRESS: ${VITE_LEGAL_ADDRESS:-}
+        VITE_LEGAL_EMAIL: ${VITE_LEGAL_EMAIL:-}
+        VITE_LEGAL_KVK: ${VITE_LEGAL_KVK:-}
+        VITE_LEGAL_VAT: ${VITE_LEGAL_VAT:-}
+        VITE_HOSTING_PROVIDER: ${VITE_HOSTING_PROVIDER:-}
     restart: unless-stopped
     depends_on:
       - api
@@ -74,6 +82,31 @@ services:
       db:
         condition: service_healthy
     command: ["migrate", "--yes"]
+    profiles: ["tools"]
+
+  # Real data (run after the first `up`; re-run yearly / monthly to refresh):
+  #   docker compose run --rm import-neighborhoods        # CBS districts via PDOK (CC BY 4.0)
+  #   scripts/export-osm-movers.sh && docker compose run --rm import-companies   # OSM (ODbL)
+  import-neighborhoods:
+    image: verhuis-vriend-api:latest
+    environment:
+      <<: *db_credentials
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["import-neighborhoods", "--year", "${CBS_YEAR:-2024}"]
+    profiles: ["tools"]
+
+  import-companies:
+    image: verhuis-vriend-api:latest
+    environment:
+      <<: *db_credentials
+    volumes:
+      - ./data/osm:/data/osm:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["import-companies", "--file", "/data/osm/movers.geojson"]
     profiles: ["tools"]
 
   revert:

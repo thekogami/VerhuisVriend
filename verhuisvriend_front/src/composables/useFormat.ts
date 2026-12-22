@@ -22,7 +22,10 @@ export function useFormat() {
   const decimal = (value?: number | null, digits = 1) =>
     value == null ? '—' : new Intl.NumberFormat(locale.value, { maximumFractionDigits: digits }).format(value)
 
+  const integer = (value?: number | null) =>
+    value == null ? '—' : new Intl.NumberFormat(locale.value, { maximumFractionDigits: 0 }).format(value)
+
   const percent = (ratio: number) => new Intl.NumberFormat(locale.value, { style: 'percent' }).format(ratio)
 
-  return { currency, date, decimal, percent }
+  return { currency, date, decimal, integer, percent }
 }

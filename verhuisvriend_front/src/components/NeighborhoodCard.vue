@@ -2,36 +2,29 @@
 import { RouterLink } from 'vue-router'
 import type { Neighborhood } from '@/services/api'
 import { useFormat } from '@/composables/useFormat'
-import StarRating from './StarRating.vue'
 
 defineProps<{ neighborhood: Neighborhood }>()
-const { currency, decimal } = useFormat()
+const { currency, decimal, integer } = useFormat()
 </script>
 
 <template>
   <RouterLink :to="`/neighborhoods/${neighborhood.id}`" class="card neighborhood-card">
-    <div class="head">
-      <div>
-        <h3 class="card-title">{{ neighborhood.name }}</h3>
-        <p class="card-subtitle">{{ neighborhood.city }}</p>
-      </div>
-      <div v-if="neighborhood.studentRating != null" class="rating">
-        <StarRating :value="neighborhood.studentRating" />
-        <span>{{ decimal(neighborhood.studentRating) }}</span>
-      </div>
+    <div>
+      <h3 class="card-title">{{ neighborhood.name }}</h3>
+      <p class="card-subtitle">{{ neighborhood.municipality }}</p>
     </div>
 
     <div class="stat-list">
-      <span v-if="neighborhood.averageRent != null">💶 {{ currency(neighborhood.averageRent) }}{{ $t('common.perMonth') }}</span>
-      <span v-if="neighborhood.universityDistance != null">🎓 {{ decimal(neighborhood.universityDistance) }} {{ $t('common.km') }}</span>
+      <span v-if="neighborhood.averageHomeValue != null" :title="$t('neighborhoodDetail.homeValue')">🏠 {{ currency(neighborhood.averageHomeValue) }}</span>
+      <span v-if="neighborhood.trainStationKm != null" :title="$t('neighborhoodDetail.trainStation')">🚆 {{ decimal(neighborhood.trainStationKm) }} {{ $t('common.km') }}</span>
+      <span v-if="neighborhood.population != null" :title="$t('neighborhoodDetail.population')">👥 {{ integer(neighborhood.population) }}</span>
       <span v-if="neighborhood.distanceKm != null">📍 {{ $t('neighborhoodDetail.away', { distance: decimal(neighborhood.distanceKm) }) }}</span>
     </div>
 
     <p v-if="neighborhood.description" class="description">{{ neighborhood.description }}</p>
-
-    <div v-if="neighborhood.tags.length" class="tag-list">
-      <span v-for="tag in neighborhood.tags.slice(0, 3)" :key="tag" class="badge badge-primary">{{ tag }}</span>
-    </div>
+    <p v-if="neighborhood.rentalHomesPercentage != null" class="text-small text-muted">
+      {{ $t('neighborhoodDetail.rentalShare', { pct: neighborhood.rentalHomesPercentage }) }}
+    </p>
   </RouterLink>
 </template>
 
@@ -41,21 +34,6 @@ const { currency, decimal } = useFormat()
   flex-direction: column;
   gap: var(--space-sm);
   height: 100%;
-}
-
-.head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--space-sm);
-}
-
-.rating {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2xs);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
 }
 
 .description {

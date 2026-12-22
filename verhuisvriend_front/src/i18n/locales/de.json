@@ -10,7 +10,8 @@
     "logout": "Abmelden",
     "toggleMenu": "Menü öffnen/schließen",
     "language": "Sprache",
-    "skipToContent": "Zum Inhalt springen"
+    "skipToContent": "Zum Inhalt springen",
+    "admin": "Moderation"
   },
   "common": {
     "loading": "Wird geladen…",
@@ -32,7 +33,8 @@
     "next": "Weiter",
     "pageOf": "Seite {page} von {total}",
     "confirmDelete": "Bist du sicher? Das kann nicht rückgängig gemacht werden.",
-    "results": "{count} Ergebnis | {count} Ergebnisse"
+    "results": "{count} Ergebnis | {count} Ergebnisse",
+    "change": "Ändern"
   },
   "errors": {
     "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
@@ -45,19 +47,21 @@
   "home": {
     "hero": {
       "title": "Umziehen leicht gemacht.",
-      "subtitle": "Finde dein ideales Viertel, vergleiche Umzugsfirmen und plane jeden Schritt deines Umzugs in die Niederlande.",
+      "subtitle": "Vergleiche jedes Viertel der Niederlande mit offiziellen Statistiken, finde echte Umzugsunternehmen und plane jeden Schritt deines Umzugs.",
       "explore": "Viertel entdecken",
       "plan": "Meinen Umzug planen"
     },
     "stats": {
       "neighborhoods": "Viertel",
-      "cities": "Studentenstädte",
-      "companies": "Umzugsfirmen"
+      "companies": "Umzugsfirmen",
+      "label": "Kennzahlen",
+      "municipalities": "Gemeinden"
     },
     "neighborhoods": {
-      "title": "Top-Viertel für Studierende",
-      "subtitle": "Bewertet nach Miete, Sicherheit, ÖPNV und Studentenleben",
-      "viewAll": "Alle Viertel ansehen"
+      "title": "Nah am Bahnhof",
+      "subtitle": "Viertel mit der kürzesten durchschnittlichen Entfernung zu einem Bahnhof, laut CBS-Daten",
+      "viewAll": "Alle Viertel ansehen",
+      "empty": "Es wurden noch keine Viertel-Daten importiert."
     },
     "features": {
       "title": "Alles, was du brauchst",
@@ -67,20 +71,20 @@
         "description": "Erkunde Viertel auf der Karte und entdecke, was in der Nähe ist."
       },
       "companies": {
-        "title": "Bewertete Firmen",
-        "description": "Vergleiche Umzugsfirmen, bewertet von Studierenden wie dir."
+        "title": "Echte Unternehmen",
+        "description": "Umzugsunternehmen aus OpenStreetMap und von den Unternehmen selbst, bewertet von Menschen, die mit ihnen umgezogen sind."
       },
       "planning": {
         "title": "Smarte Checkliste",
         "description": "Erhalte eine niederländische Umzugscheckliste mit Fristen, von der Kündigung bis zur Anmeldung bei der Gemeente."
       },
       "budget": {
-        "title": "Budgetfreundlich",
-        "description": "Filtere Viertel nach Miete und behalte dein Umzugsbudget im Blick."
+        "title": "Offizielle Daten",
+        "description": "Immobilienwerte, Mietanteil und Entfernungen zu Bahnhöfen, Geschäften und Schulen vom niederländischen Statistikamt (CBS)."
       },
       "multilingual": {
         "title": "Mehrsprachig",
-        "description": "In sechs Sprachen für internationale Studierende verfügbar."
+        "description": "In sechs Sprachen verfügbar für alle, die in die oder innerhalb der Niederlande umziehen."
       },
       "secure": {
         "title": "Privat und sicher",
@@ -95,43 +99,57 @@
   },
   "neighborhoods": {
     "title": "Finde dein Viertel",
-    "subtitle": "Entdecke studentenfreundliche Viertel in den ganzen Niederlanden",
+    "subtitle": "Offizielle Statistiken für jedes Viertel der Niederlande",
     "filters": {
       "search": "Suche",
-      "searchPlaceholder": "Name oder Stadt",
-      "city": "Stadt",
-      "allCities": "Alle Städte",
-      "maxRent": "Max. Miete (€)",
-      "minRating": "Min. Bewertung",
-      "any": "Beliebig",
+      "searchPlaceholder": "Viertel, Gemeinde oder Code",
       "sort": "Sortieren nach",
-      "sortRating": "Beste Bewertung",
-      "sortRent": "Niedrigste Miete",
       "sortName": "Name",
-      "clear": "Filter zurücksetzen"
+      "clear": "Filter zurücksetzen",
+      "municipality": "Gemeinde",
+      "allMunicipalities": "Alle Gemeinden",
+      "maxHomeValue": "Max. Ø Immobilienwert (€)",
+      "maxStationKm": "Max. km zum Bahnhof",
+      "sortPopulation": "Meiste Einwohner",
+      "sortHomeValue": "Niedrigster Immobilienwert",
+      "sortStation": "Nächster Bahnhof"
     },
-    "empty": "Keine Viertel entsprechen deinen Filtern."
+    "empty": "Keine Viertel entsprechen deinen Filtern.",
+    "attribution": "Quelle: CBS — Kerncijfers wijken en buurten, über PDOK (CC BY 4.0)."
   },
   "neighborhoodDetail": {
     "back": "Zurück",
     "location": "Lage",
     "about": "Über",
-    "averageRent": "Durchschnittsmiete",
-    "studentRating": "Studentenbewertung",
-    "safety": "Sicherheit",
-    "transport": "Öffentlicher Verkehr",
-    "universityDistance": "Entfernung zur Uni",
-    "amenities": "Einrichtungen",
-    "tags": "Merkmale",
     "nearby": "Viertel in der Nähe",
     "notFound": "Dieses Viertel existiert nicht (mehr).",
     "backToList": "Zurück zu den Vierteln",
     "planHere": "Umzug hierher planen",
-    "away": "{distance} km entfernt"
+    "away": "{distance} km entfernt",
+    "housing": "Wohnen",
+    "people": "Bewohner",
+    "homeValue": "Durchschnittlicher Immobilienwert (WOZ)",
+    "rentalHomes": "Mietwohnungen",
+    "ownerOccupied": "Eigentumswohnungen",
+    "population": "Einwohner",
+    "density": "Bevölkerungsdichte",
+    "densityUnit": "pro km²",
+    "singleHouseholds": "Einpersonenhaushalte",
+    "age15to24": "15–24 Jahre",
+    "age25to44": "25–44 Jahre",
+    "distances": "Durchschnittliche Entfernung zu",
+    "trainStation": "Bahnhof",
+    "supermarket": "Großer Supermarkt",
+    "gp": "Hausarztpraxis",
+    "primarySchool": "Grundschule",
+    "daycare": "Kita",
+    "source": "Quelle: {source}.",
+    "rentalShare": "{pct}% Mietwohnungen",
+    "moversHere": "Umzugsfirmen in der Gegend"
   },
   "companies": {
     "title": "Umzugsfirmen",
-    "subtitle": "Vergleiche Firmen und lies Bewertungen anderer Studierender",
+    "subtitle": "Echte Umzugsunternehmen in den Niederlanden. Verifizierte Einträge werden vom Unternehmen selbst verwaltet.",
     "filters": {
       "search": "Suche",
       "searchPlaceholder": "Firma oder Leistung",
@@ -141,7 +159,8 @@
       "sort": "Sortieren nach",
       "sortRating": "Beste Bewertung",
       "sortPrice": "Niedrigster Preis",
-      "sortName": "Name"
+      "sortName": "Name",
+      "verifiedOnly": "Nur verifizierte"
     },
     "from": "Ab {price}",
     "reviews": "Noch keine Bewertungen | {count} Bewertung | {count} Bewertungen",
@@ -150,7 +169,15 @@
     "languages": "Sprachen",
     "viewDetails": "Details ansehen",
     "empty": "Keine Firmen entsprechen deinen Filtern.",
-    "demoNotice": "Demodaten: Diese Firmen sind fiktiv."
+    "suggest": "Unternehmen vorschlagen",
+    "verified": "Verifiziert",
+    "verifiedHint": "Das Unternehmen hat diesen Eintrag mit seiner KvK-Nummer bestätigt.",
+    "unverified": "Nicht verifiziert",
+    "unverifiedHint": "Noch nicht vom Unternehmen bestätigt. Angaben können veraltet sein.",
+    "statusPending": "Wartet auf Moderation",
+    "statusRejected": "Abgelehnt",
+    "managedByYou": "Von dir verwaltet",
+    "osmAttribution": "Importierte Einträge: © OpenStreetMap-Mitwirkende (ODbL)."
   },
   "companyDetail": {
     "contact": "Kontakt",
@@ -170,13 +197,43 @@
     "reviewDeleted": "Deine Bewertung wurde gelöscht.",
     "notFound": "Diese Firma existiert nicht (mehr).",
     "backToList": "Zurück zu den Umzugsfirmen",
-    "you": "du"
+    "you": "du",
+    "verifiedMove": "Verifizierter Umzug",
+    "verifiedMoveHint": "Die verfassende Person hat einen Umzug mit diesem Unternehmen im VerhuisVriend-Planer abgeschlossen.",
+    "reviewHint": "Sei ehrlich und sachlich und nenne keine personenbezogenen Daten. Bewertungen unterliegen unserer Bewertungsrichtlinie.",
+    "reviewPolicy": "So funktionieren Bewertungen",
+    "report": "Melden",
+    "reportTitle": "Diese Bewertung melden",
+    "reportReason": "Grund",
+    "reportDetails": "Details",
+    "reportSubmit": "Meldung senden",
+    "reportSent": "Danke. Ein Moderator sieht sich das an.",
+    "reasons": {
+      "fake": "Gefälscht oder nicht auf echter Erfahrung beruhend",
+      "offensive": "Beleidigend oder diskriminierend",
+      "spam": "Spam oder Werbung",
+      "conflict_of_interest": "Vom Unternehmen oder einem Konkurrenten verfasst",
+      "personal_data": "Enthält personenbezogene Daten",
+      "other": "Etwas anderes"
+    },
+    "claimTitle": "Ist das dein Unternehmen?",
+    "claimText": "Beanspruche diesen Eintrag, um ihn aktuell zu halten und das Abzeichen Verifiziert zu erhalten. Wir prüfen deine KvK-Nummer im Handelsregister, bevor wir zustimmen.",
+    "claimButton": "Eintrag beanspruchen",
+    "claimSubmit": "Anspruch senden",
+    "claimSent": "Anspruch erhalten. Ein Moderator prüft ihn.",
+    "jobTitle": "Deine Funktion im Unternehmen",
+    "claimMessage": "Nachricht an den Moderator",
+    "editListing": "Eintrag bearbeiten",
+    "listingSaved": "Eintrag gespeichert.",
+    "pendingNotice": "Dieser Eintrag wartet auf Moderation und ist nur für dich sichtbar.",
+    "unverifiedOsmNotice": "Dieser Eintrag stammt aus OpenStreetMap und wurde vom Unternehmen nicht bestätigt. Kontaktdaten können veraltet sein.",
+    "unverifiedNotice": "Dieser Eintrag wurde vom Unternehmen noch nicht bestätigt."
   },
   "auth": {
     "welcomeBack": "Willkommen zurück",
     "createAccount": "Konto erstellen",
     "signInSubtitle": "Melde dich an, um deinen Umzug weiter zu planen",
-    "registerSubtitle": "Schließ dich Studierenden an, die ihr ideales Zuhause finden",
+    "registerSubtitle": "Schließ dich Menschen an, die ihr neues Zuhause in den Niederlanden finden",
     "name": "Vollständiger Name",
     "email": "E-Mail",
     "password": "Passwort",
@@ -192,7 +249,11 @@
     "hidePassword": "Passwort verbergen",
     "signedIn": "Willkommen zurück, {name}!",
     "registered": "Dein Konto wurde erstellt. Willkommen, {name}!",
-    "signedOut": "Du wurdest abgemeldet."
+    "signedOut": "Du wurdest abgemeldet.",
+    "acceptTerms": "Ich stimme den {terms} zu und habe die {privacy} gelesen.",
+    "termsLink": "Nutzungsbedingungen",
+    "privacyLink": "Datenschutzerklärung",
+    "mustAcceptTerms": "Bitte akzeptiere die Nutzungsbedingungen, um ein Konto zu erstellen."
   },
   "dashboard": {
     "welcome": "Willkommen zurück, {name}!",
@@ -266,7 +327,9 @@
       "none": "Noch nicht entschieden",
       "generateChecklist": "Empfohlene Checkliste erstellen",
       "create": "Plan erstellen",
-      "created": "Dein Umzugsplan ist fertig!"
+      "created": "Dein Umzugsplan ist fertig!",
+      "searchNeighborhood": "Viertel oder Gemeinde suchen",
+      "searchCompany": "Umzugsunternehmen suchen"
     },
     "status": {
       "planning": "In Planung",
@@ -339,11 +402,16 @@
     "sessionsText": "Auf einem geteilten oder verlorenen Gerät angemeldet? Melde dich überall ab.",
     "logoutAll": "Überall abmelden",
     "dangerZone": "Gefahrenzone",
-    "deleteText": "Lösche dein Konto, Umzüge, Aufgaben, Notizen und Bewertungen dauerhaft.",
+    "deleteText": "Lösche dein Konto, deine Umzüge, Aufgaben, Notizen, Bewertungen und Ansprüche dauerhaft.",
     "deleteAccount": "Konto löschen",
     "deleteConfirmLabel": "Gib zur Bestätigung dein Passwort ein",
     "accountDeleted": "Dein Konto wurde gelöscht.",
-    "memberSince": "Mitglied seit {date}"
+    "memberSince": "Mitglied seit {date}",
+    "dataTitle": "Deine Daten",
+    "dataText": "Lade eine Kopie aller personenbezogenen Daten herunter, die wir über dich speichern, in einem maschinenlesbaren Format (JSON).",
+    "exportButton": "Meine Daten herunterladen",
+    "exported": "Deine Daten wurden heruntergeladen.",
+    "myCompanies": "Meine Firmeneinträge"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -351,7 +419,7 @@
     "home": "Zur Startseite"
   },
   "footer": {
-    "tagline": "Umziehen leicht gemacht für Studierende in den Niederlanden.",
+    "tagline": "Umziehen in den Niederlanden – ganz einfach.",
     "product": "Produkt",
     "resources": "Ressourcen",
     "neighborhoods": "Viertel",
@@ -359,6 +427,61 @@
     "planMove": "Umzug planen",
     "github": "GitHub",
     "apiDocs": "API-Dokumentation",
-    "copyright": "Gebaut mit Swift, Vapor und Vue."
+    "copyright": "Gebaut mit Swift, Vapor und Vue.",
+    "legal": "Rechtliches",
+    "privacy": "Datenschutzerklärung",
+    "terms": "Nutzungsbedingungen",
+    "reviewPolicy": "So funktionieren Bewertungen",
+    "imprint": "Impressum",
+    "attributions": "Datenquellen und Lizenzen",
+    "dataAttribution": "Statistiken: CBS (CC BY 4.0) · Karten und Firmendaten: © OpenStreetMap-Mitwirkende (ODbL)"
+  },
+  "companyForm": {
+    "suggestTitle": "Umzugsunternehmen vorschlagen",
+    "suggestText": "Fehlt ein Umzugsunternehmen? Füge es hinzu; ein Moderator veröffentlicht es nach einer kurzen Prüfung.",
+    "name": "Firmenname",
+    "description": "Beschreibung",
+    "website": "Website",
+    "kvkNumber": "KvK-Nummer",
+    "email": "E-Mail",
+    "phone": "Telefon",
+    "address": "Straße und Hausnummer",
+    "postcode": "Postleitzahl",
+    "city": "Ort",
+    "serviceAreas": "Einsatzgebiete",
+    "services": "Leistungen",
+    "languages": "Gesprochene Sprachen",
+    "startingPrice": "Preis ab (€)",
+    "listHint": "Mehrere Werte mit Kommas trennen.",
+    "submit": "Zur Prüfung einreichen",
+    "submitted": "Danke! Dein Vorschlag erscheint nach der Moderation."
+  },
+  "admin": {
+    "title": "Moderation",
+    "subtitle": "Prüfe Ansprüche, neue Einträge und gemeldete Bewertungen.",
+    "tabs": {
+      "claims": "Ansprüche",
+      "companies": "Neue Einträge",
+      "reports": "Gemeldete Bewertungen"
+    },
+    "empty": "Nichts zu prüfen. 🎉",
+    "approve": "Genehmigen",
+    "reject": "Ablehnen",
+    "dismiss": "Bewertung behalten",
+    "hideReview": "Bewertung ausblenden",
+    "done": "Gespeichert.",
+    "claimant": "Antragsteller",
+    "checkKvk": "Im KvK-Register prüfen",
+    "viewCompany": "Unternehmen ansehen",
+    "sources": {
+      "osm": "OpenStreetMap",
+      "submission": "Nutzervorschlag",
+      "admin": "Administrator"
+    }
+  },
+  "legal": {
+    "englishOnly": "Rechtliche Dokumente sind nur auf Englisch verfügbar.",
+    "lastUpdated": "Zuletzt aktualisiert: {date}",
+    "draftNotice": "Entwurf: Die rechtlichen Angaben des Betreibers sind noch nicht ausgefüllt."
   }
 }

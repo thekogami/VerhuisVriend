@@ -10,7 +10,8 @@
     "logout": "Uitloggen",
     "toggleMenu": "Menu openen/sluiten",
     "language": "Taal",
-    "skipToContent": "Naar de inhoud"
+    "skipToContent": "Naar de inhoud",
+    "admin": "Moderatie"
   },
   "common": {
     "loading": "Laden…",
@@ -32,7 +33,8 @@
     "next": "Volgende",
     "pageOf": "Pagina {page} van {total}",
     "confirmDelete": "Weet je het zeker? Dit kan niet ongedaan worden gemaakt.",
-    "results": "{count} resultaat | {count} resultaten"
+    "results": "{count} resultaat | {count} resultaten",
+    "change": "Wijzigen"
   },
   "errors": {
     "generic": "Er ging iets mis. Probeer het opnieuw.",
@@ -45,19 +47,21 @@
   "home": {
     "hero": {
       "title": "Verhuizen, simpel gemaakt.",
-      "subtitle": "Vind je ideale wijk, vergelijk verhuisbedrijven en plan elke stap van je verhuizing in Nederland.",
+      "subtitle": "Vergelijk elke wijk in Nederland met officiële cijfers, vind echte verhuisbedrijven en plan elke stap van je verhuizing.",
       "explore": "Wijken ontdekken",
       "plan": "Mijn verhuizing plannen"
     },
     "stats": {
       "neighborhoods": "Wijken",
-      "cities": "Studentensteden",
-      "companies": "Verhuisbedrijven"
+      "companies": "Verhuisbedrijven",
+      "label": "Kerncijfers",
+      "municipalities": "Gemeenten"
     },
     "neighborhoods": {
-      "title": "Beste studentenwijken",
-      "subtitle": "Beoordeeld op huur, veiligheid, OV en studentenleven",
-      "viewAll": "Alle wijken bekijken"
+      "title": "Dicht bij het station",
+      "subtitle": "Wijken met de kortste gemiddelde afstand tot een treinstation, op basis van CBS-cijfers",
+      "viewAll": "Alle wijken bekijken",
+      "empty": "Er zijn nog geen wijkgegevens geïmporteerd."
     },
     "features": {
       "title": "Alles wat je nodig hebt",
@@ -67,20 +71,20 @@
         "description": "Verken wijken op de kaart en ontdek wat er in de buurt is."
       },
       "companies": {
-        "title": "Beoordeelde bedrijven",
-        "description": "Vergelijk verhuisbedrijven, beoordeeld door studenten zoals jij."
+        "title": "Echte bedrijven",
+        "description": "Verhuisbedrijven uit OpenStreetMap en van de bedrijven zelf, beoordeeld door mensen die met hen verhuisden."
       },
       "planning": {
         "title": "Slimme checklist",
         "description": "Krijg een Nederlandse verhuischecklist met deadlines, van opzeggen tot inschrijven bij de gemeente."
       },
       "budget": {
-        "title": "Budgetvriendelijk",
-        "description": "Filter wijken op huurprijs en houd je verhuisbudget bij."
+        "title": "Officiële cijfers",
+        "description": "WOZ-waarde, aandeel huurwoningen en afstand tot station, winkels en scholen van het CBS."
       },
       "multilingual": {
         "title": "Meertalig",
-        "description": "Beschikbaar in zes talen voor internationale studenten."
+        "description": "Beschikbaar in zes talen voor iedereen die naar of binnen Nederland verhuist."
       },
       "secure": {
         "title": "Privé en veilig",
@@ -95,43 +99,57 @@
   },
   "neighborhoods": {
     "title": "Vind je wijk",
-    "subtitle": "Ontdek studentvriendelijke wijken in heel Nederland",
+    "subtitle": "Officiële cijfers voor elke wijk in Nederland",
     "filters": {
       "search": "Zoeken",
-      "searchPlaceholder": "Naam of stad",
-      "city": "Stad",
-      "allCities": "Alle steden",
-      "maxRent": "Max. huur (€)",
-      "minRating": "Min. score",
-      "any": "Alle",
+      "searchPlaceholder": "Wijk, gemeente of code",
       "sort": "Sorteren op",
-      "sortRating": "Hoogste score",
-      "sortRent": "Laagste huur",
       "sortName": "Naam",
-      "clear": "Filters wissen"
+      "clear": "Filters wissen",
+      "municipality": "Gemeente",
+      "allMunicipalities": "Alle gemeenten",
+      "maxHomeValue": "Max. gem. WOZ-waarde (€)",
+      "maxStationKm": "Max. km tot station",
+      "sortPopulation": "Meeste inwoners",
+      "sortHomeValue": "Laagste WOZ-waarde",
+      "sortStation": "Dichtst bij station"
     },
-    "empty": "Geen wijken gevonden met deze filters."
+    "empty": "Geen wijken gevonden met deze filters.",
+    "attribution": "Bron: CBS — Kerncijfers wijken en buurten, via PDOK (CC BY 4.0)."
   },
   "neighborhoodDetail": {
     "back": "Terug",
     "location": "Locatie",
     "about": "Over",
-    "averageRent": "Gemiddelde huur",
-    "studentRating": "Studentenscore",
-    "safety": "Veiligheid",
-    "transport": "Openbaar vervoer",
-    "universityDistance": "Afstand tot universiteit",
-    "amenities": "Voorzieningen",
-    "tags": "Kenmerken",
     "nearby": "Wijken in de buurt",
     "notFound": "Deze wijk bestaat niet (meer).",
     "backToList": "Terug naar wijken",
     "planHere": "Verhuizing hierheen plannen",
-    "away": "{distance} km verderop"
+    "away": "{distance} km verderop",
+    "housing": "Wonen",
+    "people": "Bewoners",
+    "homeValue": "Gemiddelde WOZ-waarde",
+    "rentalHomes": "Huurwoningen",
+    "ownerOccupied": "Koopwoningen",
+    "population": "Inwoners",
+    "density": "Bevolkingsdichtheid",
+    "densityUnit": "per km²",
+    "singleHouseholds": "Eenpersoonshuishoudens",
+    "age15to24": "15–24 jaar",
+    "age25to44": "25–44 jaar",
+    "distances": "Gemiddelde afstand tot",
+    "trainStation": "Treinstation",
+    "supermarket": "Grote supermarkt",
+    "gp": "Huisartsenpraktijk",
+    "primarySchool": "Basisschool",
+    "daycare": "Kinderdagverblijf",
+    "source": "Bron: {source}.",
+    "rentalShare": "{pct}% huurwoningen",
+    "moversHere": "Verhuizers in deze regio"
   },
   "companies": {
     "title": "Verhuisbedrijven",
-    "subtitle": "Vergelijk bedrijven en lees reviews van andere studenten",
+    "subtitle": "Echte verhuisbedrijven in Nederland. Geverifieerde vermeldingen worden door het bedrijf zelf beheerd.",
     "filters": {
       "search": "Zoeken",
       "searchPlaceholder": "Bedrijf of dienst",
@@ -141,7 +159,8 @@
       "sort": "Sorteren op",
       "sortRating": "Best beoordeeld",
       "sortPrice": "Laagste prijs",
-      "sortName": "Naam"
+      "sortName": "Naam",
+      "verifiedOnly": "Alleen geverifieerd"
     },
     "from": "Vanaf {price}",
     "reviews": "Nog geen reviews | {count} review | {count} reviews",
@@ -150,7 +169,15 @@
     "languages": "Talen",
     "viewDetails": "Details bekijken",
     "empty": "Geen bedrijven gevonden met deze filters.",
-    "demoNotice": "Demodata: deze bedrijven zijn fictief."
+    "suggest": "Bedrijf voorstellen",
+    "verified": "Geverifieerd",
+    "verifiedHint": "Het bedrijf heeft deze vermelding bevestigd met zijn KvK-nummer.",
+    "unverified": "Niet geverifieerd",
+    "unverifiedHint": "Nog niet bevestigd door het bedrijf. Gegevens kunnen verouderd zijn.",
+    "statusPending": "Wacht op moderatie",
+    "statusRejected": "Afgewezen",
+    "managedByYou": "Beheerd door jou",
+    "osmAttribution": "Geïmporteerde vermeldingen: © OpenStreetMap-bijdragers (ODbL)."
   },
   "companyDetail": {
     "contact": "Contact",
@@ -170,13 +197,43 @@
     "reviewDeleted": "Je review is verwijderd.",
     "notFound": "Dit bedrijf bestaat niet (meer).",
     "backToList": "Terug naar verhuizers",
-    "you": "jij"
+    "you": "jij",
+    "verifiedMove": "Geverifieerde verhuizing",
+    "verifiedMoveHint": "De schrijver heeft een verhuizing met dit bedrijf afgerond in de VerhuisVriend-planner.",
+    "reviewHint": "Wees eerlijk en feitelijk en vermeld geen persoonsgegevens. Reviews vallen onder ons reviewbeleid.",
+    "reviewPolicy": "Hoe reviews werken",
+    "report": "Melden",
+    "reportTitle": "Deze review melden",
+    "reportReason": "Reden",
+    "reportDetails": "Toelichting",
+    "reportSubmit": "Melding versturen",
+    "reportSent": "Bedankt. Een moderator bekijkt het.",
+    "reasons": {
+      "fake": "Nep of niet gebaseerd op een echte ervaring",
+      "offensive": "Beledigend of discriminerend",
+      "spam": "Spam of reclame",
+      "conflict_of_interest": "Geschreven door het bedrijf of een concurrent",
+      "personal_data": "Bevat persoonsgegevens",
+      "other": "Iets anders"
+    },
+    "claimTitle": "Is dit jouw bedrijf?",
+    "claimText": "Claim deze vermelding om haar actueel te houden en het label Geverifieerd te krijgen. We controleren je KvK-nummer in het Handelsregister voordat we goedkeuren.",
+    "claimButton": "Vermelding claimen",
+    "claimSubmit": "Claim versturen",
+    "claimSent": "Claim ontvangen. Een moderator beoordeelt hem.",
+    "jobTitle": "Je functie bij het bedrijf",
+    "claimMessage": "Bericht voor de moderator",
+    "editListing": "Vermelding bewerken",
+    "listingSaved": "Vermelding opgeslagen.",
+    "pendingNotice": "Deze vermelding wacht op moderatie en is alleen voor jou zichtbaar.",
+    "unverifiedOsmNotice": "Deze vermelding komt uit OpenStreetMap en is niet door het bedrijf bevestigd. Contactgegevens kunnen verouderd zijn.",
+    "unverifiedNotice": "Deze vermelding is nog niet door het bedrijf bevestigd."
   },
   "auth": {
     "welcomeBack": "Welkom terug",
     "createAccount": "Account aanmaken",
     "signInSubtitle": "Log in om verder te gaan met je verhuisplanning",
-    "registerSubtitle": "Sluit je aan bij studenten die hun ideale thuis vinden",
+    "registerSubtitle": "Sluit je aan bij mensen die hun nieuwe thuis in Nederland zoeken",
     "name": "Volledige naam",
     "email": "E-mail",
     "password": "Wachtwoord",
@@ -192,7 +249,11 @@
     "hidePassword": "Wachtwoord verbergen",
     "signedIn": "Welkom terug, {name}!",
     "registered": "Je account is aangemaakt. Welkom, {name}!",
-    "signedOut": "Je bent uitgelogd."
+    "signedOut": "Je bent uitgelogd.",
+    "acceptTerms": "Ik ga akkoord met de {terms} en heb de {privacy} gelezen.",
+    "termsLink": "Gebruiksvoorwaarden",
+    "privacyLink": "Privacyverklaring",
+    "mustAcceptTerms": "Accepteer de gebruiksvoorwaarden om een account aan te maken."
   },
   "dashboard": {
     "welcome": "Welkom terug, {name}!",
@@ -266,7 +327,9 @@
       "none": "Nog niet besloten",
       "generateChecklist": "Aanbevolen checklist genereren",
       "create": "Plan aanmaken",
-      "created": "Je verhuisplan staat klaar!"
+      "created": "Je verhuisplan staat klaar!",
+      "searchNeighborhood": "Zoek een wijk of gemeente",
+      "searchCompany": "Zoek een verhuisbedrijf"
     },
     "status": {
       "planning": "In planning",
@@ -339,11 +402,16 @@
     "sessionsText": "Ingelogd op een gedeeld of verloren apparaat? Log overal uit.",
     "logoutAll": "Overal uitloggen",
     "dangerZone": "Gevarenzone",
-    "deleteText": "Verwijder je account, verhuizingen, taken, notities en reviews definitief.",
+    "deleteText": "Verwijder je account, verhuizingen, taken, notities, reviews en claims definitief.",
     "deleteAccount": "Account verwijderen",
     "deleteConfirmLabel": "Voer je wachtwoord in om te bevestigen",
     "accountDeleted": "Je account is verwijderd.",
-    "memberSince": "Lid sinds {date}"
+    "memberSince": "Lid sinds {date}",
+    "dataTitle": "Jouw gegevens",
+    "dataText": "Download een kopie van alle persoonsgegevens die we over je bewaren, in een machineleesbaar formaat (JSON).",
+    "exportButton": "Mijn gegevens downloaden",
+    "exported": "Je gegevens zijn gedownload.",
+    "myCompanies": "Mijn bedrijfsvermeldingen"
   },
   "notFound": {
     "title": "Pagina niet gevonden",
@@ -351,7 +419,7 @@
     "home": "Naar home"
   },
   "footer": {
-    "tagline": "Verhuizen, simpel gemaakt voor studenten in Nederland.",
+    "tagline": "Verhuizen in Nederland, eenvoudig gemaakt.",
     "product": "Product",
     "resources": "Bronnen",
     "neighborhoods": "Wijken",
@@ -359,6 +427,61 @@
     "planMove": "Verhuizing plannen",
     "github": "GitHub",
     "apiDocs": "API-documentatie",
-    "copyright": "Gebouwd met Swift, Vapor en Vue."
+    "copyright": "Gebouwd met Swift, Vapor en Vue.",
+    "legal": "Juridisch",
+    "privacy": "Privacyverklaring",
+    "terms": "Gebruiksvoorwaarden",
+    "reviewPolicy": "Hoe reviews werken",
+    "imprint": "Colofon",
+    "attributions": "Databronnen en licenties",
+    "dataAttribution": "Cijfers: CBS (CC BY 4.0) · Kaarten en bedrijfsgegevens: © OpenStreetMap-bijdragers (ODbL)"
+  },
+  "companyForm": {
+    "suggestTitle": "Verhuisbedrijf voorstellen",
+    "suggestText": "Mis je een verhuisbedrijf? Voeg het toe; een moderator publiceert het na een korte controle.",
+    "name": "Bedrijfsnaam",
+    "description": "Beschrijving",
+    "website": "Website",
+    "kvkNumber": "KvK-nummer",
+    "email": "E-mail",
+    "phone": "Telefoon",
+    "address": "Straat en huisnummer",
+    "postcode": "Postcode",
+    "city": "Plaats",
+    "serviceAreas": "Werkgebied",
+    "services": "Diensten",
+    "languages": "Gesproken talen",
+    "startingPrice": "Vanafprijs (€)",
+    "listHint": "Scheid meerdere waarden met komma’s.",
+    "submit": "Ter beoordeling insturen",
+    "submitted": "Bedankt! Je voorstel verschijnt na moderatie."
+  },
+  "admin": {
+    "title": "Moderatie",
+    "subtitle": "Beoordeel claims, nieuwe vermeldingen en gemelde reviews.",
+    "tabs": {
+      "claims": "Claims",
+      "companies": "Nieuwe vermeldingen",
+      "reports": "Gemelde reviews"
+    },
+    "empty": "Niets te beoordelen. 🎉",
+    "approve": "Goedkeuren",
+    "reject": "Afwijzen",
+    "dismiss": "Review behouden",
+    "hideReview": "Review verbergen",
+    "done": "Opgeslagen.",
+    "claimant": "Aanvrager",
+    "checkKvk": "Controleren in het KvK-register",
+    "viewCompany": "Bedrijf bekijken",
+    "sources": {
+      "osm": "OpenStreetMap",
+      "submission": "Voorstel van gebruiker",
+      "admin": "Beheerder"
+    }
+  },
+  "legal": {
+    "englishOnly": "Juridische documenten zijn alleen in het Engels beschikbaar.",
+    "lastUpdated": "Laatst bijgewerkt: {date}",
+    "draftNotice": "Concept: de juridische gegevens van de exploitant zijn nog niet ingevuld."
   }
 }

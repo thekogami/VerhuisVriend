@@ -58,6 +58,36 @@ extension Request {
     }
 }
 
+enum BusinessIdentifiers {
+    /// Normalises a Dutch Chamber of Commerce (KvK) number: strips spaces/dots, requires 8 digits.
+    static func kvkNumber(_ raw: String?, field: String = "kvkNumber") throws -> String? {
+        guard let raw else { return nil }
+        let digits = raw.filter { !$0.isWhitespace && $0 != "." && $0 != "-" }
+        if digits.isEmpty { return nil }
+        guard digits.count == 8, digits.allSatisfy({ $0.isASCII && $0.isNumber }) else {
+            throw Abort(.unprocessableEntity, reason: "\(field) must be an 8-digit KvK number.")
+        }
+        return digits
+    }
+
+    /// Accepts only absolute http(s) URLs, so the client never renders `javascript:` links.
+    static func website(_ raw: String?) -> String? {
+        guard let value = raw?.trimmed, !value.isEmpty, value.count <= 255,
+              let url = URL(string: value), let scheme = url.scheme?.lowercased(),
+              scheme == "https" || scheme == "http", url.host?.isEmpty == false
+        else { return nil }
+        return value
+    }
+
+    /// Minimal email sanity check for imported data (user input is validated by `Validations`).
+    static func email(_ raw: String?) -> String? {
+        guard let value = raw?.trimmed.lowercased(), value.count <= 254 else { return nil }
+        let parts = value.split(separator: "@")
+        guard parts.count == 2, !parts[0].isEmpty, parts[1].contains("."), !value.contains(" ") else { return nil }
+        return value
+    }
+}
+
 /// Escapes `%`, `_` and `\` so user input is matched literally inside a SQL `LIKE` pattern.
 func likePattern(containing term: String) -> String {
     let escaped = term

@@ -10,7 +10,8 @@
     "logout": "Cerrar sesión",
     "toggleMenu": "Abrir/cerrar menú",
     "language": "Idioma",
-    "skipToContent": "Saltar al contenido"
+    "skipToContent": "Saltar al contenido",
+    "admin": "Moderación"
   },
   "common": {
     "loading": "Cargando…",
@@ -32,7 +33,8 @@
     "next": "Siguiente",
     "pageOf": "Página {page} de {total}",
     "confirmDelete": "¿Seguro? Esta acción no se puede deshacer.",
-    "results": "{count} resultado | {count} resultados"
+    "results": "{count} resultado | {count} resultados",
+    "change": "Cambiar"
   },
   "errors": {
     "generic": "Algo salió mal. Inténtalo de nuevo.",
@@ -45,19 +47,21 @@
   "home": {
     "hero": {
       "title": "Mudarse, sin complicaciones.",
-      "subtitle": "Encuentra tu barrio ideal, compara empresas de mudanza y planifica cada paso de tu mudanza en los Países Bajos.",
+      "subtitle": "Compara todos los barrios de los Países Bajos con estadísticas oficiales, encuentra empresas de mudanzas reales y planifica cada paso de tu mudanza.",
       "explore": "Explorar barrios",
       "plan": "Planificar mi mudanza"
     },
     "stats": {
       "neighborhoods": "Barrios",
-      "cities": "Ciudades universitarias",
-      "companies": "Empresas de mudanza"
+      "companies": "Empresas de mudanza",
+      "label": "Cifras clave",
+      "municipalities": "Municipios"
     },
     "neighborhoods": {
-      "title": "Mejores barrios para estudiantes",
-      "subtitle": "Valorados por alquiler, seguridad, transporte y vida estudiantil",
-      "viewAll": "Ver todos los barrios"
+      "title": "Cerca de la estación de tren",
+      "subtitle": "Barrios con la menor distancia media a una estación, según datos del CBS",
+      "viewAll": "Ver todos los barrios",
+      "empty": "Todavía no se han importado datos de barrios."
     },
     "features": {
       "title": "Todo lo que necesitas",
@@ -67,20 +71,20 @@
         "description": "Explora los barrios en el mapa y descubre qué hay cerca."
       },
       "companies": {
-        "title": "Empresas valoradas",
-        "description": "Compara empresas de mudanza valoradas por estudiantes como tú."
+        "title": "Empresas reales",
+        "description": "Empresas de mudanzas de OpenStreetMap y de las propias empresas, valoradas por quienes se mudaron con ellas."
       },
       "planning": {
         "title": "Checklist inteligente",
         "description": "Recibe una checklist de mudanza neerlandesa con plazos, desde el preaviso hasta el registro en la gemeente."
       },
       "budget": {
-        "title": "Económico",
-        "description": "Filtra barrios por alquiler y controla tu presupuesto de mudanza."
+        "title": "Datos oficiales",
+        "description": "Valor de las viviendas, proporción de alquiler y distancias a estaciones, tiendas y escuelas, del instituto de estadística neerlandés (CBS)."
       },
       "multilingual": {
         "title": "Multilingüe",
-        "description": "Disponible en seis idiomas para estudiantes internacionales."
+        "description": "Disponible en seis idiomas para todos los que se mudan a los Países Bajos o dentro del país."
       },
       "secure": {
         "title": "Privado y seguro",
@@ -95,43 +99,57 @@
   },
   "neighborhoods": {
     "title": "Encuentra tu barrio",
-    "subtitle": "Descubre barrios ideales para estudiantes en todos los Países Bajos",
+    "subtitle": "Estadísticas oficiales de todos los barrios de los Países Bajos",
     "filters": {
       "search": "Buscar",
-      "searchPlaceholder": "Nombre o ciudad",
-      "city": "Ciudad",
-      "allCities": "Todas las ciudades",
-      "maxRent": "Alquiler máx. (€)",
-      "minRating": "Nota mín.",
-      "any": "Cualquiera",
+      "searchPlaceholder": "Barrio, municipio o código",
       "sort": "Ordenar por",
-      "sortRating": "Mejor valorados",
-      "sortRent": "Menor alquiler",
       "sortName": "Nombre",
-      "clear": "Borrar filtros"
+      "clear": "Borrar filtros",
+      "municipality": "Municipio",
+      "allMunicipalities": "Todos los municipios",
+      "maxHomeValue": "Valor medio máx. de vivienda (€)",
+      "maxStationKm": "Máx. km a una estación",
+      "sortPopulation": "Más habitantes",
+      "sortHomeValue": "Menor valor de vivienda",
+      "sortStation": "Más cerca de una estación"
     },
-    "empty": "Ningún barrio coincide con tus filtros."
+    "empty": "Ningún barrio coincide con tus filtros.",
+    "attribution": "Fuente: CBS — Kerncijfers wijken en buurten, vía PDOK (CC BY 4.0)."
   },
   "neighborhoodDetail": {
     "back": "Volver",
     "location": "Ubicación",
     "about": "Acerca de",
-    "averageRent": "Alquiler medio",
-    "studentRating": "Valoración estudiantil",
-    "safety": "Seguridad",
-    "transport": "Transporte público",
-    "universityDistance": "Distancia a la universidad",
-    "amenities": "Servicios",
-    "tags": "Características",
     "nearby": "Barrios cercanos",
     "notFound": "Este barrio no existe (ya).",
     "backToList": "Volver a los barrios",
     "planHere": "Planificar mudanza aquí",
-    "away": "a {distance} km"
+    "away": "a {distance} km",
+    "housing": "Vivienda",
+    "people": "Residentes",
+    "homeValue": "Valor medio de las viviendas (WOZ)",
+    "rentalHomes": "Viviendas de alquiler",
+    "ownerOccupied": "Viviendas en propiedad",
+    "population": "Habitantes",
+    "density": "Densidad de población",
+    "densityUnit": "por km²",
+    "singleHouseholds": "Hogares unipersonales",
+    "age15to24": "15–24 años",
+    "age25to44": "25–44 años",
+    "distances": "Distancia media a",
+    "trainStation": "Estación de tren",
+    "supermarket": "Supermercado grande",
+    "gp": "Médico de cabecera",
+    "primarySchool": "Escuela primaria",
+    "daycare": "Guardería",
+    "source": "Fuente: {source}.",
+    "rentalShare": "{pct}% viviendas de alquiler",
+    "moversHere": "Empresas de mudanzas en la zona"
   },
   "companies": {
     "title": "Empresas de mudanza",
-    "subtitle": "Compara empresas y lee opiniones de otros estudiantes",
+    "subtitle": "Empresas de mudanzas reales en los Países Bajos. Las fichas verificadas las gestiona la propia empresa.",
     "filters": {
       "search": "Buscar",
       "searchPlaceholder": "Empresa o servicio",
@@ -141,7 +159,8 @@
       "sort": "Ordenar por",
       "sortRating": "Mejor valoradas",
       "sortPrice": "Precio más bajo",
-      "sortName": "Nombre"
+      "sortName": "Nombre",
+      "verifiedOnly": "Solo verificadas"
     },
     "from": "Desde {price}",
     "reviews": "Sin opiniones | {count} opinión | {count} opiniones",
@@ -150,7 +169,15 @@
     "languages": "Idiomas",
     "viewDetails": "Ver detalles",
     "empty": "Ninguna empresa coincide con tus filtros.",
-    "demoNotice": "Datos de demostración: estas empresas son ficticias."
+    "suggest": "Sugerir una empresa",
+    "verified": "Verificada",
+    "verifiedHint": "La empresa confirmó esta ficha con su número KvK.",
+    "unverified": "Sin verificar",
+    "unverifiedHint": "Aún no confirmada por la empresa. Los datos pueden estar desactualizados.",
+    "statusPending": "Pendiente de moderación",
+    "statusRejected": "Rechazada",
+    "managedByYou": "Gestionada por ti",
+    "osmAttribution": "Fichas importadas: © colaboradores de OpenStreetMap (ODbL)."
   },
   "companyDetail": {
     "contact": "Contacto",
@@ -170,13 +197,43 @@
     "reviewDeleted": "Tu opinión se ha eliminado.",
     "notFound": "Esta empresa no existe (ya).",
     "backToList": "Volver a las empresas",
-    "you": "tú"
+    "you": "tú",
+    "verifiedMove": "Mudanza verificada",
+    "verifiedMoveHint": "El autor completó una mudanza con esta empresa en el planificador de VerhuisVriend.",
+    "reviewHint": "Sé honesto y objetivo y no incluyas datos personales. Las reseñas siguen nuestra política de reseñas.",
+    "reviewPolicy": "Cómo funcionan las reseñas",
+    "report": "Denunciar",
+    "reportTitle": "Denunciar esta reseña",
+    "reportReason": "Motivo",
+    "reportDetails": "Detalles",
+    "reportSubmit": "Enviar denuncia",
+    "reportSent": "Gracias. Un moderador la revisará.",
+    "reasons": {
+      "fake": "Falsa o no basada en una experiencia real",
+      "offensive": "Ofensiva o discriminatoria",
+      "spam": "Spam o publicidad",
+      "conflict_of_interest": "Escrita por la empresa o un competidor",
+      "personal_data": "Contiene datos personales",
+      "other": "Otro motivo"
+    },
+    "claimTitle": "¿Es tu empresa?",
+    "claimText": "Reclama esta ficha para mantenerla actualizada y obtener la insignia Verificada. Comprobamos tu número KvK en el registro de la Cámara de Comercio antes de aprobarla.",
+    "claimButton": "Reclamar esta ficha",
+    "claimSubmit": "Enviar reclamación",
+    "claimSent": "Reclamación recibida. Un moderador la revisará.",
+    "jobTitle": "Tu cargo en la empresa",
+    "claimMessage": "Mensaje para el moderador",
+    "editListing": "Editar ficha",
+    "listingSaved": "Ficha guardada.",
+    "pendingNotice": "Esta ficha está pendiente de moderación y solo tú puedes verla.",
+    "unverifiedOsmNotice": "Esta ficha procede de OpenStreetMap y la empresa no la ha confirmado. Los datos de contacto pueden estar desactualizados.",
+    "unverifiedNotice": "La empresa todavía no ha confirmado esta ficha."
   },
   "auth": {
     "welcomeBack": "Bienvenido de nuevo",
     "createAccount": "Crear cuenta",
     "signInSubtitle": "Inicia sesión para seguir planificando tu mudanza",
-    "registerSubtitle": "Únete a estudiantes que encuentran su hogar ideal",
+    "registerSubtitle": "Únete a quienes buscan su nuevo hogar en los Países Bajos",
     "name": "Nombre completo",
     "email": "Correo electrónico",
     "password": "Contraseña",
@@ -192,7 +249,11 @@
     "hidePassword": "Ocultar contraseña",
     "signedIn": "¡Bienvenido de nuevo, {name}!",
     "registered": "Tu cuenta se ha creado. ¡Bienvenido, {name}!",
-    "signedOut": "Has cerrado sesión."
+    "signedOut": "Has cerrado sesión.",
+    "acceptTerms": "Acepto los {terms} y he leído la {privacy}.",
+    "termsLink": "Términos de uso",
+    "privacyLink": "Política de privacidad",
+    "mustAcceptTerms": "Acepta los Términos de uso para crear una cuenta."
   },
   "dashboard": {
     "welcome": "¡Bienvenido de nuevo, {name}!",
@@ -266,7 +327,9 @@
       "none": "Aún sin decidir",
       "generateChecklist": "Generar la checklist recomendada",
       "create": "Crear plan",
-      "created": "¡Tu plan de mudanza está listo!"
+      "created": "¡Tu plan de mudanza está listo!",
+      "searchNeighborhood": "Busca un barrio o municipio",
+      "searchCompany": "Busca una empresa de mudanzas"
     },
     "status": {
       "planning": "Planificando",
@@ -339,11 +402,16 @@
     "sessionsText": "¿Iniciaste sesión en un dispositivo compartido o perdido? Cierra todas las sesiones.",
     "logoutAll": "Cerrar sesión en todas partes",
     "dangerZone": "Zona de peligro",
-    "deleteText": "Elimina permanentemente tu cuenta, mudanzas, tareas, notas y opiniones.",
+    "deleteText": "Elimina de forma permanente tu cuenta, mudanzas, tareas, notas, reseñas y reclamaciones.",
     "deleteAccount": "Eliminar cuenta",
     "deleteConfirmLabel": "Introduce tu contraseña para confirmar",
     "accountDeleted": "Tu cuenta ha sido eliminada.",
-    "memberSince": "Miembro desde {date}"
+    "memberSince": "Miembro desde {date}",
+    "dataTitle": "Tus datos",
+    "dataText": "Descarga una copia de todos los datos personales que guardamos sobre ti, en un formato legible por máquina (JSON).",
+    "exportButton": "Descargar mis datos",
+    "exported": "Tus datos se han descargado.",
+    "myCompanies": "Mis fichas de empresa"
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -351,7 +419,7 @@
     "home": "Ir al inicio"
   },
   "footer": {
-    "tagline": "Mudarse, sin complicaciones, para estudiantes en los Países Bajos.",
+    "tagline": "Mudarse en los Países Bajos, más fácil.",
     "product": "Producto",
     "resources": "Recursos",
     "neighborhoods": "Barrios",
@@ -359,6 +427,61 @@
     "planMove": "Planificar mudanza",
     "github": "GitHub",
     "apiDocs": "Documentación de la API",
-    "copyright": "Hecho con Swift, Vapor y Vue."
+    "copyright": "Hecho con Swift, Vapor y Vue.",
+    "legal": "Legal",
+    "privacy": "Política de privacidad",
+    "terms": "Términos de uso",
+    "reviewPolicy": "Cómo funcionan las reseñas",
+    "imprint": "Aviso legal",
+    "attributions": "Fuentes de datos y licencias",
+    "dataAttribution": "Estadísticas: CBS (CC BY 4.0) · Mapas y datos de empresas: © colaboradores de OpenStreetMap (ODbL)"
+  },
+  "companyForm": {
+    "suggestTitle": "Sugerir una empresa de mudanzas",
+    "suggestText": "¿Conoces una empresa de mudanzas que falta? Añádela y un moderador la publicará tras una revisión rápida.",
+    "name": "Nombre de la empresa",
+    "description": "Descripción",
+    "website": "Sitio web",
+    "kvkNumber": "Número KvK",
+    "email": "Correo electrónico",
+    "phone": "Teléfono",
+    "address": "Calle y número",
+    "postcode": "Código postal",
+    "city": "Ciudad",
+    "serviceAreas": "Zonas de servicio",
+    "services": "Servicios ofrecidos",
+    "languages": "Idiomas",
+    "startingPrice": "Precio desde (€)",
+    "listHint": "Separa varios valores con comas.",
+    "submit": "Enviar para revisión",
+    "submitted": "¡Gracias! Tu sugerencia aparecerá tras la moderación."
+  },
+  "admin": {
+    "title": "Moderación",
+    "subtitle": "Revisa reclamaciones, fichas nuevas y reseñas denunciadas.",
+    "tabs": {
+      "claims": "Reclamaciones",
+      "companies": "Fichas nuevas",
+      "reports": "Reseñas denunciadas"
+    },
+    "empty": "Nada que revisar. 🎉",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "dismiss": "Mantener reseña",
+    "hideReview": "Ocultar reseña",
+    "done": "Guardado.",
+    "claimant": "Solicitante",
+    "checkKvk": "Comprobar en el registro KvK",
+    "viewCompany": "Ver empresa",
+    "sources": {
+      "osm": "OpenStreetMap",
+      "submission": "Sugerencia de usuario",
+      "admin": "Administrador"
+    }
+  },
+  "legal": {
+    "englishOnly": "Los documentos legales solo están disponibles en inglés.",
+    "lastUpdated": "Última actualización: {date}",
+    "draftNotice": "Borrador: aún no se han completado los datos legales del responsable."
   }
 }

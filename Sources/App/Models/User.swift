@@ -37,6 +37,13 @@ final class User: Model, Authenticatable, @unchecked Sendable {
     @OptionalField(key: "last_login_at")
     var lastLoginAt: Date?
 
+    /// GDPR accountability: which version of the terms/privacy policy the user accepted, and when.
+    @OptionalField(key: "terms_version")
+    var termsVersion: String?
+
+    @OptionalField(key: "terms_accepted_at")
+    var termsAcceptedAt: Date?
+
     @Timestamp(key: "created_at", on: .create)
     var createdAt: Date?
 

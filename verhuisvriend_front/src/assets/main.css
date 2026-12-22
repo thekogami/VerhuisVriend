@@ -501,6 +501,64 @@ textarea.input {
   color: var(--color-text);
 }
 
+.alert-warning {
+  background: var(--color-warning-soft);
+  border-color: rgba(255, 159, 10, 0.45);
+  color: var(--color-text);
+}
+
+/* ---------- Tabs ---------- */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tabs button {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: var(--space-xs) var(--space-md);
+  color: var(--color-text-soft);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.tabs button[aria-selected='true'] {
+  color: var(--color-text);
+  border-bottom-color: var(--color-primary);
+}
+
+/* ---------- Key figures ---------- */
+.figure-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-sm);
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.figure .figure-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-mute);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.figure .figure-value {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
 /* ---------- Badges & chips ---------- */
 .badge {
   display: inline-flex;

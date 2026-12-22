@@ -8,7 +8,7 @@ import XCTVapor
 @Suite("API", .serialized)
 struct APITests {}
 
-/// Boots the app against the test database with a freshly migrated (and seeded) schema.
+/// Boots the app against the test database with a freshly migrated, empty schema.
 func withApp(_ test: (Application) async throws -> Void) async throws {
     let app = try await Application.make(.testing)
     do {
@@ -31,6 +31,51 @@ struct RegisterBody: Content {
     var name = "Test User"
     var email: String
     var password = testPassword
+    var acceptTerms = true
+}
+
+/// Test fixtures. Production has no seed data, so tests create exactly what they need.
+enum Fixtures {
+    @discardableResult
+    static func neighborhood(
+        _ code: String, name: String, municipality: String, lat: Double, lon: Double,
+        homeValue: Int? = nil, stationKm: Double? = nil, population: Int = 5_000, on db: any Database
+    ) async throws -> Neighborhood {
+        let model = Neighborhood(code: code, name: name, municipality: municipality,
+                                 municipalityCode: "GM\(code.dropFirst(2).prefix(4))",
+                                 latitude: lat, longitude: lon, dataYear: 2024)
+        model.population = population
+        model.averageHomeValue = homeValue
+        model.trainStationKm = stationKm
+        try await model.save(on: db)
+        return model
+    }
+
+    @discardableResult
+    static func company(
+        _ name: String, city: String? = nil, status: Company.Status = .approved,
+        languages: [String] = [], areas: [String] = [], on db: any Database
+    ) async throws -> Company {
+        let company = Company(name: name, status: status, source: .admin)
+        company.city = city
+        company.languagesSpoken = languages
+        company.serviceAreas = areas
+        try await company.save(on: db)
+        return company
+    }
+
+    static func seedNeighborhoods(on db: any Database) async throws {
+        try await neighborhood("WK0344AA", name: "Binnenstad", municipality: "Utrecht", lat: 52.0907, lon: 5.1214,
+                               homeValue: 520_000, stationKm: 0.8, on: db)
+        try await neighborhood("WK0344AB", name: "Lombok", municipality: "Utrecht", lat: 52.0905, lon: 5.0985,
+                               homeValue: 410_000, stationKm: 1.2, on: db)
+        try await neighborhood("WK0344AC", name: "Overvecht", municipality: "Utrecht", lat: 52.1150, lon: 5.1100,
+                               homeValue: 280_000, stationKm: 1.9, on: db)
+        try await neighborhood("WK0363AA", name: "Haarlemmerbuurt", municipality: "Amsterdam", lat: 52.3826, lon: 4.8878,
+                               homeValue: 610_000, stationKm: 1.6, on: db)
+        try await neighborhood("WK0599AA", name: "Stadsdriehoek", municipality: "Rotterdam", lat: 51.9200, lon: 4.4870,
+                               homeValue: 390_000, stationKm: 1.1, on: db)
+    }
 }
 
 struct LoginBody: Content {
