@@ -1,501 +1,288 @@
-<template>
-  <div class="dashboard">
-    <div class="dashboard-header">
-      <div class="container">
-        <h1>Welcome back, {{ user?.name }}!</h1>
-        <p>Manage your move and notes here</p>
-      </div>
-    </div>
-
-    <div class="container dashboard-content">
-      <div class="dashboard-grid">
-        <!-- Quick Stats -->
-        <div class="stats-section">
-          <h2>Quick Stats</h2>
-          <div class="stats-grid">
-            <div class="stat-card">
-              <div class="stat-icon">📝</div>
-              <div class="stat-info">
-                <div class="stat-value">{{ notes.length }}</div>
-                <div class="stat-label">Notes</div>
-              </div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon">🏠</div>
-              <div class="stat-info">
-                <div class="stat-value">{{ moves.length }}</div>
-                <div class="stat-label">Moves</div>
-              </div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon">✓</div>
-              <div class="stat-info">
-                <div class="stat-value">{{ tasks.length }}</div>
-                <div class="stat-label">Tasks</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Recent Notes -->
-        <div class="notes-section">
-          <div class="section-header">
-            <h2>Recent Notes</h2>
-            <button @click="showNoteModal = true" class="btn btn-primary">
-              + New Note
-            </button>
-          </div>
-
-          <div v-if="loading" class="loading">
-            <div class="spinner"></div>
-          </div>
-
-          <div v-else-if="notes.length === 0" class="empty-state">
-            <p>No notes yet. Create your first one!</p>
-          </div>
-
-          <div v-else class="notes-list">
-            <div v-for="note in notes" :key="note.id" class="note-card">
-              <div class="note-header">
-                <h3>{{ note.title }}</h3>
-                <span class="note-category">{{ note.category }}</span>
-              </div>
-              <p class="note-content">{{ note.content }}</p>
-              <div class="note-footer">
-                <span class="note-date">{{ formatDate(note.createdAt) }}</span>
-                <div class="note-actions">
-                  <button @click="editNote(note)" class="btn-icon">✏️</button>
-                  <button @click="note.id && deleteNote(note.id)" class="btn-icon">🗑️</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Note Modal -->
-    <div v-if="showNoteModal" class="modal-overlay" @click="closeModal">
-      <div class="modal" @click.stop>
-        <div class="modal-header">
-          <h2>{{ editingNote ? 'Edit Note' : 'New Note' }}</h2>
-          <button @click="closeModal" class="btn-close">×</button>
-        </div>
-        <form @submit.prevent="saveNote" class="modal-form">
-          <div class="form-group">
-            <label for="title">Title</label>
-            <input
-              id="title"
-              v-model="noteForm.title"
-              type="text"
-              placeholder="Note title"
-              required
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="content">Content</label>
-            <textarea
-              id="content"
-              v-model="noteForm.content"
-              placeholder="Write your note here..."
-              rows="5"
-              required
-            ></textarea>
-          </div>
-
-          <div class="form-group">
-            <label for="category">Category</label>
-            <select id="category" v-model="noteForm.category">
-              <option value="general">General</option>
-              <option value="task">Task</option>
-              <option value="reminder">Reminder</option>
-              <option value="checklist">Checklist</option>
-            </select>
-          </div>
-
-          <div class="modal-actions">
-            <button type="button" @click="closeModal" class="btn btn-secondary">
-              Cancel
-            </button>
-            <button type="submit" class="btn btn-primary" :disabled="saving">
-              {{ saving ? 'Saving...' : 'Save' }}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { noteApi, moveApi, taskApi } from '@/services/api'
-import type { Note, Move, Task } from '@/services/api'
+import { computed, onMounted, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { dashboardApi, moveApi, noteApi, NOTE_CATEGORIES, type Dashboard, type Move, type Note, type NoteCategory, type NoteInput } from '@/services/api'
+import { getErrorMessage } from '@/services/http'
+import { useAuthStore } from '@/stores/auth'
+import { useToastStore } from '@/stores/toast'
+import { useFormat } from '@/composables/useFormat'
+import { daysUntil } from '@/utils/dates'
+import AsyncState from '@/components/AsyncState.vue'
+import BaseModal from '@/components/BaseModal.vue'
+import MoveSummaryCard from '@/components/MoveSummaryCard.vue'
+import NoteCard from '@/components/NoteCard.vue'
+import NoteForm from '@/components/NoteForm.vue'
 
-const router = useRouter()
-const user = ref<any>(null)
-const notes = ref<Note[]>([])
+const auth = useAuthStore()
+const toast = useToastStore()
+const { t } = useI18n()
+const { date } = useFormat()
+
+const dashboard = ref<Dashboard | null>(null)
 const moves = ref<Move[]>([])
-const tasks = ref<Task[]>([])
-const loading = ref(false)
-const saving = ref(false)
-const showNoteModal = ref(false)
-const editingNote = ref<Note | null>(null)
+const notes = ref<Note[]>([])
+const loading = ref(true)
+const error = ref<string | null>(null)
 
-const noteForm = reactive({
-  title: '',
-  content: '',
-  category: 'general'
-})
+const noteSearch = ref('')
+const noteCategory = ref<NoteCategory | ''>('')
+const noteModal = ref<{ open: boolean; note: Note | null }>({ open: false, note: null })
+const submitting = ref(false)
 
-onMounted(async () => {
-  const token = localStorage.getItem('token')
-  if (!token) {
-    router.push('/auth')
-    return
-  }
+const moveTitles = computed(() => Object.fromEntries(moves.value.map((m) => [m.id, m.title])))
 
-  const userStr = localStorage.getItem('user')
-  if (userStr) {
-    user.value = JSON.parse(userStr)
-  }
+async function loadNotes() {
+  notes.value = await noteApi.list({ q: noteSearch.value.trim() || undefined, category: noteCategory.value || undefined })
+}
 
-  await loadData()
-})
-
-const loadData = async () => {
+async function load() {
   loading.value = true
+  error.value = null
   try {
-    const [notesData, movesData, tasksData] = await Promise.all([
-      noteApi.getAll(),
-      moveApi.getAll(),
-      taskApi.getAll()
-    ])
-    notes.value = notesData
-    moves.value = movesData
-    tasks.value = tasksData
-  } catch (error) {
-    console.error('Failed to load data:', error)
+    const [d, m] = await Promise.all([dashboardApi.get(), moveApi.list(), loadNotes()])
+    dashboard.value = d
+    moves.value = m
+  } catch (err) {
+    error.value = getErrorMessage(err)
   } finally {
     loading.value = false
   }
 }
 
-const saveNote = async () => {
-  saving.value = true
+let debounce: number | undefined
+watch([noteSearch, noteCategory], () => {
+  window.clearTimeout(debounce)
+  debounce = window.setTimeout(() => loadNotes().catch((err) => toast.error(getErrorMessage(err))), 250)
+})
+
+async function saveNote(input: NoteInput) {
+  submitting.value = true
   try {
-    if (editingNote.value) {
-      await noteApi.update(editingNote.value.id!, noteForm)
-    } else {
-      await noteApi.create(noteForm)
-    }
-    await loadData()
-    closeModal()
-  } catch (error) {
-    console.error('Failed to save note:', error)
+    const existing = noteModal.value.note
+    if (existing) await noteApi.update(existing.id, input)
+    else await noteApi.create(input)
+    toast.success(t('notes.saved'))
+    noteModal.value = { open: false, note: null }
+    await loadNotes()
+  } catch (err) {
+    toast.error(getErrorMessage(err))
   } finally {
-    saving.value = false
+    submitting.value = false
   }
 }
 
-const editNote = (note: Note) => {
-  editingNote.value = note
-  noteForm.title = note.title
-  noteForm.content = note.content
-  noteForm.category = note.category
-  showNoteModal.value = true
-}
-
-const deleteNote = async (id: string) => {
-  if (!confirm('Are you sure you want to delete this note?')) return
-
+async function togglePin(note: Note) {
   try {
-    await noteApi.delete(id)
-    await loadData()
-  } catch (error) {
-    console.error('Failed to delete note:', error)
+    await noteApi.update(note.id, { ...note, isPinned: !note.isPinned })
+    await loadNotes()
+  } catch (err) {
+    toast.error(getErrorMessage(err))
   }
 }
 
-const closeModal = () => {
-  showNoteModal.value = false
-  editingNote.value = null
-  noteForm.title = ''
-  noteForm.content = ''
-  noteForm.category = 'general'
+async function removeNote(note: Note) {
+  if (!confirm(t('common.confirmDelete'))) return
+  try {
+    await noteApi.remove(note.id)
+    notes.value = notes.value.filter((n) => n.id !== note.id)
+    toast.success(t('notes.deleted'))
+  } catch (err) {
+    toast.error(getErrorMessage(err))
+  }
 }
 
-const formatDate = (date: any) => {
-  if (!date) return ''
-  return new Date(date).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric'
-  })
-}
+onMounted(load)
 </script>
+
+<template>
+  <div>
+    <section class="dashboard-header">
+      <div class="container">
+        <h1>{{ $t('dashboard.welcome', { name: auth.user?.name?.split(' ')[0] ?? '' }) }}</h1>
+        <p>{{ $t('dashboard.subtitle') }}</p>
+      </div>
+    </section>
+
+    <div class="container section">
+      <AsyncState :loading="loading" :error="error" @retry="load">
+        <div v-if="dashboard" class="stack">
+          <div class="stats">
+            <div class="card stat">
+              <span class="stat-value">{{ dashboard.activeMoveCount }}</span>
+              <span class="stat-label">{{ $t('dashboard.stats.moves') }}</span>
+            </div>
+            <div class="card stat">
+              <span class="stat-value">{{ dashboard.completedTaskCount }}<small>/{{ dashboard.taskCount }}</small></span>
+              <span class="stat-label">{{ $t('dashboard.stats.tasks') }}</span>
+            </div>
+            <div class="card stat" :class="{ warn: dashboard.overdueTaskCount > 0 }">
+              <span class="stat-value">{{ dashboard.overdueTaskCount }}</span>
+              <span class="stat-label">{{ $t('dashboard.stats.overdue') }}</span>
+            </div>
+            <div class="card stat">
+              <span class="stat-value">{{ dashboard.noteCount }}</span>
+              <span class="stat-label">{{ $t('dashboard.stats.notes') }}</span>
+            </div>
+          </div>
+
+          <div class="columns">
+            <section class="stack">
+              <h2 class="panel-title">{{ $t('dashboard.nextMove') }}</h2>
+              <MoveSummaryCard v-if="dashboard.nextMove" :move="dashboard.nextMove" />
+              <div v-else class="card empty">
+                <p>{{ $t('dashboard.noMove') }}</p>
+                <RouterLink to="/plan" class="btn btn-primary">{{ $t('dashboard.startPlanning') }}</RouterLink>
+              </div>
+            </section>
+
+            <section class="stack">
+              <h2 class="panel-title">{{ $t('dashboard.upcoming') }}</h2>
+              <div class="card">
+                <p v-if="!dashboard.upcomingTasks.length" class="text-muted">{{ $t('dashboard.noUpcoming') }}</p>
+                <ul class="upcoming">
+                  <li v-for="item in dashboard.upcomingTasks" :key="item.task.id">
+                    <RouterLink :to="`/moves/${item.task.moveID}`">{{ item.task.title }}</RouterLink>
+                    <span class="text-small" :class="item.task.dueDate && daysUntil(item.task.dueDate) < 0 ? 'overdue' : 'text-muted'">
+                      {{ date(item.task.dueDate) }} · {{ item.moveTitle }}
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </section>
+          </div>
+
+          <section class="stack">
+            <div class="row">
+              <h2 class="panel-title">{{ $t('dashboard.notes') }}</h2>
+              <span class="spacer" />
+              <input v-model="noteSearch" class="input note-search" type="search" :placeholder="$t('dashboard.searchNotes')" :aria-label="$t('dashboard.searchNotes')" maxlength="100" />
+              <select v-model="noteCategory" class="input note-filter" :aria-label="$t('notes.category')">
+                <option value="">{{ $t('move.filterAll') }}</option>
+                <option v-for="c in NOTE_CATEGORIES" :key="c" :value="c">{{ $t(`notes.categories.${c}`) }}</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" @click="noteModal = { open: true, note: null }">+ {{ $t('dashboard.newNote') }}</button>
+            </div>
+            <p v-if="!notes.length" class="text-muted">{{ $t('dashboard.noNotes') }}</p>
+            <div class="grid grid-3">
+              <NoteCard
+                v-for="note in notes"
+                :key="note.id"
+                :note="note"
+                :move-title="note.moveID ? moveTitles[note.moveID] : undefined"
+                @edit="noteModal = { open: true, note: $event }"
+                @remove="removeNote"
+                @toggle-pin="togglePin"
+              />
+            </div>
+          </section>
+        </div>
+      </AsyncState>
+    </div>
+
+    <BaseModal :open="noteModal.open" :title="noteModal.note ? $t('notes.editTitle') : $t('notes.newTitle')" @close="noteModal = { open: false, note: null }">
+      <NoteForm v-if="noteModal.open" :key="noteModal.note?.id ?? 'new'" :initial="noteModal.note" :moves="moves" :submitting="submitting" @submit="saveNote" @cancel="noteModal = { open: false, note: null }" />
+    </BaseModal>
+  </div>
+</template>
 
 <style scoped>
 .dashboard-header {
-  background: linear-gradient(135deg, var(--color-primary) 0%, #005bb5 100%);
-  color: white;
-  padding: var(--space-3xl) 0;
-  margin-bottom: var(--space-2xl);
-}
-
-.dashboard-header h1 {
-  color: white;
-  margin-bottom: var(--space-xs);
+  padding: var(--space-2xl) 0;
+  background:
+    radial-gradient(ellipse at top left, rgba(10, 132, 255, 0.3), transparent 60%),
+    var(--color-background-soft);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .dashboard-header p {
-  color: rgba(255, 255, 255, 0.9);
+  margin-top: var(--space-2xs);
 }
 
-.dashboard-content {
-  padding-bottom: var(--space-3xl);
+.section {
+  padding-top: var(--space-xl);
 }
 
-.dashboard-grid {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xl);
-}
-
-.stats-section h2,
-.section-header h2 {
-  font-size: var(--font-size-2xl);
-  margin-bottom: var(--space-lg);
-}
-
-.stats-grid {
+.stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--space-lg);
-}
-
-.stat-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-lg);
-  display: flex;
-  align-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: var(--space-md);
 }
 
-.stat-icon {
-  font-size: var(--font-size-3xl);
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
 }
 
 .stat-value {
   font-size: var(--font-size-3xl);
   font-weight: var(--font-weight-bold);
-  color: var(--color-text);
+  line-height: 1.1;
+}
+
+.stat-value small {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-mute);
 }
 
 .stat-label {
-  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
+  color: var(--color-text-soft);
 }
 
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--space-lg);
+.stat.warn .stat-value {
+  color: var(--color-error);
 }
 
-.notes-list {
+.columns {
   display: grid;
   gap: var(--space-lg);
 }
 
-.note-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-lg);
-}
-
-.note-header {
+.empty {
   display: flex;
-  justify-content: space-between;
-  align-items: start;
-  margin-bottom: var(--space-sm);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
 }
 
-.note-header h3 {
-  font-size: var(--font-size-lg);
-  margin: 0;
-}
-
-.note-category {
-  background: var(--color-primary);
-  color: white;
-  padding: var(--space-2xs) var(--space-sm);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-}
-
-.note-content {
-  color: var(--color-text-secondary);
-  margin-bottom: var(--space-md);
-  line-height: 1.6;
-}
-
-.note-footer {
+.upcoming {
+  list-style: none;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: var(--space-md);
-  border-top: 1px solid var(--color-border);
+  flex-direction: column;
 }
 
-.note-date {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-.note-actions {
+.upcoming li {
   display: flex;
-  gap: var(--space-sm);
-}
-
-.btn-icon {
-  background: none;
-  border: none;
-  font-size: var(--font-size-lg);
-  cursor: pointer;
-  padding: var(--space-xs);
-  border-radius: var(--radius-md);
-  transition: background 0.2s;
-}
-
-.btn-icon:hover {
-  background: var(--color-border);
-}
-
-.empty-state {
-  text-align: center;
-  padding: var(--space-3xl);
-  color: var(--color-text-secondary);
-}
-
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  padding: var(--space-lg);
-}
-
-.modal {
-  background: var(--color-background);
-  border-radius: var(--radius-2xl);
-  width: 100%;
-  max-width: 600px;
-  max-height: 90vh;
-  overflow-y: auto;
-}
-
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--space-xl);
+  flex-direction: column;
+  padding: var(--space-xs) 0;
   border-bottom: 1px solid var(--color-border);
 }
 
-.modal-header h2 {
-  margin: 0;
+.upcoming li:last-child {
+  border-bottom: none;
 }
 
-.btn-close {
-  background: none;
-  border: none;
-  font-size: var(--font-size-3xl);
-  cursor: pointer;
-  color: var(--color-text-secondary);
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-md);
-  transition: all 0.2s;
+.overdue {
+  color: var(--color-error);
 }
 
-.btn-close:hover {
-  background: var(--color-border);
-}
-
-.modal-form {
-  padding: var(--space-xl);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-}
-
-.form-group label {
+.note-search {
+  max-width: 220px;
+  padding: 0.4rem 0.75rem;
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text);
 }
 
-.form-group input,
-.form-group textarea,
-.form-group select {
-  padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  font-size: var(--font-size-base);
-  font-family: inherit;
-  transition: all 0.2s;
-  background: var(--color-background);
-  color: var(--color-text);
+.note-filter {
+  width: auto;
+  padding: 0.4rem 0.75rem;
+  font-size: var(--font-size-sm);
 }
 
-.form-group input:focus,
-.form-group textarea:focus,
-.form-group select:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1);
-}
-
-.modal-actions {
-  display: flex;
-  gap: var(--space-md);
-  justify-content: flex-end;
-  padding-top: var(--space-lg);
-  border-top: 1px solid var(--color-border);
-}
-
-@media (max-width: 768px) {
-  .section-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-md);
-  }
-
-  .section-header .btn {
-    width: 100%;
+@media (min-width: 900px) {
+  .columns {
+    grid-template-columns: 1fr 1fr;
   }
 }
 </style>

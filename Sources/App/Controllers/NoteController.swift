@@ -1,146 +1,120 @@
-import Vapor
 import Fluent
+import Vapor
 
+/// Personal notes, optionally attached to one of the user's moves.
 struct NoteController: RouteCollection {
-    func boot(routes: RoutesBuilder) throws {
-        let notes = routes.grouped("notes")
-        let protected = notes.grouped(UserToken.authenticator())
-        
-        protected.get(use: index)
-        protected.post(use: create)
-        protected.get(":noteID", use: show)
-        protected.put(":noteID", use: update)
-        protected.delete(":noteID", use: delete)
-        protected.get("move", ":moveID", use: getByMove)
-        protected.get("category", ":category", use: getByCategory)
+    func boot(routes: any RoutesBuilder) throws {
+        let notes = routes.grouped("notes").grouped(UserBearerAuthenticator(), User.guardMiddleware())
+        notes.get(use: index)
+        notes.post(use: create)
+        notes.get(":noteID", use: show)
+        notes.put(":noteID", use: update)
+        notes.delete(":noteID", use: delete)
     }
-    
-    // GET /notes
-    func index(req: Request) async throws -> [Note] {
-        let user = try req.auth.require(User.self)
-        return try await Note.query(on: req.db)
-            .filter(\.$user.$id == user.requireID())
-            .sort(\.$createdAt, .descending)
+
+    /// GET /notes?category=&moveID=&q=
+    @Sendable
+    func index(req: Request) async throws -> [NoteResponse] {
+        let userID = try req.auth.require(User.self).requireID()
+        let query = Note.query(on: req.db).filter(\.$user.$id == userID)
+
+        if let raw = req.query[String.self, at: "category"] {
+            guard let category = Note.Category(rawValue: raw) else {
+                throw Abort(.badRequest, reason: "Unknown category '\(raw)'.")
+            }
+            query.filter(\.$category == category)
+        }
+        if let raw = req.query[String.self, at: "moveID"] {
+            guard let moveID = UUID(uuidString: raw) else {
+                throw Abort(.badRequest, reason: "Invalid moveID.")
+            }
+            query.filter(\.$move.$id == moveID)
+        }
+        if let term = req.query[String.self, at: "q"]?.trimmed, !term.isEmpty {
+            let pattern = likePattern(containing: String(term.prefix(100)))
+            query.group(.or) { group in
+                group.filter(\.$title, .custom("ILIKE"), pattern)
+                group.filter(\.$content, .custom("ILIKE"), pattern)
+            }
+        }
+
+        return try await query
+            .sort(\.$isPinned, .descending)
+            .sort(\.$updatedAt, .descending)
+            .limit(500)
             .all()
+            .map { try NoteResponse($0) }
     }
-    
-    // POST /notes
-    func create(req: Request) async throws -> Note {
-        let user = try req.auth.require(User.self)
-        
-        struct CreateNote: Content {
-            var moveID: UUID?
-            var title: String
-            var content: String
-            var category: String?
-        }
-        
-        let input = try req.content.decode(CreateNote.self)
-        
+
+    @Sendable
+    func create(req: Request) async throws -> Response {
+        let userID = try req.auth.require(User.self).requireID()
+        let input = try await decode(req, userID: userID)
+
         let note = Note(
-            userID: try user.requireID(),
+            userID: userID,
             moveID: input.moveID,
-            title: input.title,
-            content: input.content,
-            category: input.category ?? "general"
+            title: try input.title.requiredText("title", maxLength: 200),
+            content: try input.content.requiredText("content", maxLength: 10_000),
+            category: input.category ?? .general,
+            isPinned: input.isPinned ?? false
         )
-        
         try await note.save(on: req.db)
-        return note
+        return try await NoteResponse(note).encodeResponse(status: .created, for: req)
     }
-    
-    // GET /notes/:noteID
-    func show(req: Request) async throws -> Note {
-        let user = try req.auth.require(User.self)
-        
-        guard let note = try await Note.find(req.parameters.get("noteID"), on: req.db) else {
-            throw Abort(.notFound)
-        }
-        
-        guard try note.$user.id == user.requireID() else {
-            throw Abort(.forbidden)
-        }
-        
-        return note
+
+    @Sendable
+    func show(req: Request) async throws -> NoteResponse {
+        try await NoteResponse(findOwned(req))
     }
-    
-    // PUT /notes/:noteID
-    func update(req: Request) async throws -> Note {
-        let user = try req.auth.require(User.self)
-        
-        guard let note = try await Note.find(req.parameters.get("noteID"), on: req.db) else {
-            throw Abort(.notFound)
-        }
-        
-        guard try note.$user.id == user.requireID() else {
-            throw Abort(.forbidden)
-        }
-        
-        struct UpdateNote: Content {
-            var title: String?
-            var content: String?
-            var category: String?
-        }
-        
-        let input = try req.content.decode(UpdateNote.self)
-        
-        if let title = input.title {
-            note.title = title
-        }
-        if let content = input.content {
-            note.content = content
-        }
-        if let category = input.category {
-            note.category = category
-        }
-        
+
+    @Sendable
+    func update(req: Request) async throws -> NoteResponse {
+        let note = try await findOwned(req)
+        let input = try await decode(req, userID: note.$user.id)
+
+        note.title = try input.title.requiredText("title", maxLength: 200)
+        note.content = try input.content.requiredText("content", maxLength: 10_000)
+        note.category = input.category ?? note.category
+        note.isPinned = input.isPinned ?? note.isPinned
+        note.$move.id = input.moveID
         try await note.save(on: req.db)
-        return note
+        return try NoteResponse(note)
     }
-    
-    // DELETE /notes/:noteID
+
+    @Sendable
     func delete(req: Request) async throws -> HTTPStatus {
-        let user = try req.auth.require(User.self)
-        
-        guard let note = try await Note.find(req.parameters.get("noteID"), on: req.db) else {
-            throw Abort(.notFound)
-        }
-        
-        guard try note.$user.id == user.requireID() else {
-            throw Abort(.forbidden)
-        }
-        
-        try await note.delete(on: req.db)
+        try await findOwned(req).delete(on: req.db)
         return .noContent
     }
-    
-    // GET /notes/move/:moveID
-    func getByMove(req: Request) async throws -> [Note] {
-        let user = try req.auth.require(User.self)
-        
-        guard let moveID = req.parameters.get("moveID", as: UUID.self) else {
-            throw Abort(.badRequest)
+
+    // MARK: - Helpers
+
+    /// Decodes and validates the body, including that `moveID` belongs to the same user.
+    private func decode(_ req: Request, userID: UUID) async throws -> NoteInput {
+        try NoteInput.validate(content: req)
+        let input = try req.content.decode(NoteInput.self)
+        if let moveID = input.moveID {
+            let owned = try await Move.query(on: req.db)
+                .filter(\.$id == moveID)
+                .filter(\.$user.$id == userID)
+                .count() > 0
+            guard owned else {
+                throw Abort(.unprocessableEntity, reason: "moveID does not reference one of your moves.")
+            }
         }
-        
-        return try await Note.query(on: req.db)
-            .filter(\.$user.$id == user.requireID())
-            .filter(\.$move.$id == moveID)
-            .sort(\.$createdAt, .descending)
-            .all()
+        return input
     }
-    
-    // GET /notes/category/:category
-    func getByCategory(req: Request) async throws -> [Note] {
-        let user = try req.auth.require(User.self)
-        
-        guard let category = req.parameters.get("category") else {
-            throw Abort(.badRequest)
+
+    private func findOwned(_ req: Request) async throws -> Note {
+        let userID = try req.auth.require(User.self).requireID()
+        guard let note = try await Note.query(on: req.db)
+            .filter(\.$id == req.uuidParameter("noteID"))
+            .filter(\.$user.$id == userID)
+            .first()
+        else {
+            throw Abort(.notFound, reason: "Note not found.")
         }
-        
-        return try await Note.query(on: req.db)
-            .filter(\.$user.$id == user.requireID())
-            .filter(\.$category == category)
-            .sort(\.$createdAt, .descending)
-            .all()
+        return note
     }
 }

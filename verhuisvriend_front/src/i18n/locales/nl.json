@@ -1,170 +1,364 @@
 {
   "nav": {
     "home": "Home",
-    "neighborhoods": "Buurten",
-    "companies": "Bedrijven",
-    "planMove": "Plan Verhuizing",
+    "neighborhoods": "Wijken",
+    "companies": "Verhuizers",
+    "planMove": "Verhuizing plannen",
     "signIn": "Inloggen",
     "dashboard": "Dashboard",
-    "logout": "Uitloggen"
+    "account": "Account",
+    "logout": "Uitloggen",
+    "toggleMenu": "Menu openen/sluiten",
+    "language": "Taal",
+    "skipToContent": "Naar de inhoud"
+  },
+  "common": {
+    "loading": "Laden…",
+    "tryAgain": "Opnieuw proberen",
+    "save": "Opslaan",
+    "saving": "Opslaan…",
+    "cancel": "Annuleren",
+    "delete": "Verwijderen",
+    "edit": "Bewerken",
+    "close": "Sluiten",
+    "back": "Terug",
+    "create": "Aanmaken",
+    "search": "Zoeken",
+    "optional": "optioneel",
+    "km": "km",
+    "perMonth": "/mnd",
+    "notAvailable": "n.v.t.",
+    "previous": "Vorige",
+    "next": "Volgende",
+    "pageOf": "Pagina {page} van {total}",
+    "confirmDelete": "Weet je het zeker? Dit kan niet ongedaan worden gemaakt.",
+    "results": "{count} resultaat | {count} resultaten"
+  },
+  "errors": {
+    "generic": "Er ging iets mis. Probeer het opnieuw.",
+    "network": "Kan de server niet bereiken. Controleer je verbinding en probeer het opnieuw.",
+    "timeout": "Het verzoek duurde te lang. Probeer het opnieuw.",
+    "rateLimited": "Te veel verzoeken. Wacht even en probeer het opnieuw.",
+    "sessionExpired": "Je sessie is verlopen. Log opnieuw in.",
+    "loadFailed": "We konden deze gegevens niet laden."
   },
   "home": {
     "hero": {
-      "title": "Verhuizen eenvoudig gemaakt.",
-      "subtitle": "Vind jouw perfecte buurt en verhuisbedrijf in Nederland"
+      "title": "Verhuizen, simpel gemaakt.",
+      "subtitle": "Vind je ideale wijk, vergelijk verhuisbedrijven en plan elke stap van je verhuizing in Nederland.",
+      "explore": "Wijken ontdekken",
+      "plan": "Mijn verhuizing plannen"
     },
     "stats": {
-      "cities": "Top Studentensteden",
-      "companies": "Geverifieerde Bedrijven",
-      "from": "Vanaf /maand"
+      "neighborhoods": "Wijken",
+      "cities": "Studentensteden",
+      "companies": "Verhuisbedrijven"
     },
     "neighborhoods": {
-      "title": "Top Studentenbuurten",
-      "viewAll": "Bekijk Alle Buurten"
-    },
-    "companies": {
-      "title": "Aanbevolen Verhuisbedrijven",
-      "viewAll": "Bekijk Alle Bedrijven"
+      "title": "Beste studentenwijken",
+      "subtitle": "Beoordeeld op huur, veiligheid, OV en studentenleven",
+      "viewAll": "Alle wijken bekijken"
     },
     "features": {
-      "title": "Alles Wat Je Nodig Hebt",
+      "title": "Alles wat je nodig hebt",
       "subtitle": "Een compleet platform om je verhuizing te organiseren",
       "maps": {
-        "title": "Interactieve Kaarten",
-        "description": "Verken buurten met gedetailleerde kaarten met universiteiten, vervoer en voorzieningen"
+        "title": "Interactieve kaarten",
+        "description": "Verken wijken op de kaart en ontdek wat er in de buurt is."
       },
       "companies": {
-        "title": "Vertrouwde Bedrijven",
-        "description": "Maak contact met geverifieerde verhuisbedrijven beoordeeld door studenten zoals jij"
+        "title": "Beoordeelde bedrijven",
+        "description": "Vergelijk verhuisbedrijven, beoordeeld door studenten zoals jij."
       },
       "planning": {
-        "title": "Slimme Planning",
-        "description": "Organiseer taken, stel prioriteiten en volg je verhuisvoortgang moeiteloos"
+        "title": "Slimme checklist",
+        "description": "Krijg een Nederlandse verhuischecklist met deadlines, van opzeggen tot inschrijven bij de gemeente."
       },
       "budget": {
         "title": "Budgetvriendelijk",
-        "description": "Filter buurten op huurprijzen en vind opties binnen je budget"
+        "description": "Filter wijken op huurprijs en houd je verhuisbudget bij."
       },
       "multilingual": {
         "title": "Meertalig",
-        "description": "Beschikbaar in meerdere talen om internationale studenten te helpen"
+        "description": "Beschikbaar in zes talen voor internationale studenten."
       },
-      "free": {
-        "title": "Altijd Gratis",
-        "description": "Alle functies volledig gratis voor studenten die naar Nederland verhuizen"
+      "secure": {
+        "title": "Privé en veilig",
+        "description": "Je plannen en notities zijn alleen voor jou zichtbaar."
       }
     },
     "cta": {
-      "title": "Klaar om je reis te beginnen?",
-      "subtitle": "Sluit je aan bij duizenden studenten die hun verhuizing stressvrij hebben gemaakt met VerhuisVriend",
-      "button": "Plan Nu Je Verhuizing"
+      "title": "Klaar om te verhuizen?",
+      "subtitle": "Maak een gratis account en krijg binnen enkele seconden een persoonlijke verhuischecklist.",
+      "button": "Aan de slag"
     }
   },
   "neighborhoods": {
-    "title": "Vind Je Perfecte Buurt",
-    "subtitle": "Ontdek studentvriendelijke gebieden in heel Nederland",
+    "title": "Vind je wijk",
+    "subtitle": "Ontdek studentvriendelijke wijken in heel Nederland",
     "filters": {
+      "search": "Zoeken",
+      "searchPlaceholder": "Naam of stad",
       "city": "Stad",
-      "allCities": "Alle Steden",
-      "maxRent": "Max Huur (€/maand)",
-      "clearFilters": "Filters Wissen"
+      "allCities": "Alle steden",
+      "maxRent": "Max. huur (€)",
+      "minRating": "Min. score",
+      "any": "Alle",
+      "sort": "Sorteren op",
+      "sortRating": "Hoogste score",
+      "sortRent": "Laagste huur",
+      "sortName": "Naam",
+      "clear": "Filters wissen"
     },
-    "stats": {
-      "studentRating": "Studentenwaardering",
-      "averageRent": "/mnd",
-      "distance": "km"
-    },
-    "empty": "Geen buurten gevonden die aan je criteria voldoen"
+    "empty": "Geen wijken gevonden met deze filters."
   },
   "neighborhoodDetail": {
     "back": "Terug",
     "location": "Locatie",
-    "locationDetails": "Locatiegegevens",
-    "housing": "Huisvesting",
-    "studentRating": "Studentenbeoordeling",
-    "universityDistance": "Universiteitsafstand",
-    "coordinates": "Coördinaten",
-    "averageRent": "Gemiddelde Huur",
-    "basedOnReviews": "Gebaseerd op studentenreviews",
-    "pricing": "Prijsinformatie",
-    "priceRange": "Prijsklasse",
-    "amenities": "Nabijgelegen Voorzieningen",
-    "loading": "Buurt laden...",
-    "backToList": "Terug naar Buurten"
+    "about": "Over",
+    "averageRent": "Gemiddelde huur",
+    "studentRating": "Studentenscore",
+    "safety": "Veiligheid",
+    "transport": "Openbaar vervoer",
+    "universityDistance": "Afstand tot universiteit",
+    "amenities": "Voorzieningen",
+    "tags": "Kenmerken",
+    "nearby": "Wijken in de buurt",
+    "notFound": "Deze wijk bestaat niet (meer).",
+    "backToList": "Terug naar wijken",
+    "planHere": "Verhuizing hierheen plannen",
+    "away": "{distance} km verderop"
   },
   "companies": {
     "title": "Verhuisbedrijven",
-    "subtitle": "Vind betrouwbare verhuisdiensten in heel Nederland",
-    "serviceArea": "Servicegebied",
+    "subtitle": "Vergelijk bedrijven en lees reviews van andere studenten",
+    "filters": {
+      "search": "Zoeken",
+      "searchPlaceholder": "Bedrijf of dienst",
+      "city": "Werkgebied",
+      "language": "Taal",
+      "any": "Alle",
+      "sort": "Sorteren op",
+      "sortRating": "Best beoordeeld",
+      "sortPrice": "Laagste prijs",
+      "sortName": "Naam"
+    },
+    "from": "Vanaf {price}",
+    "reviews": "Nog geen reviews | {count} review | {count} reviews",
+    "serviceAreas": "Werkgebied",
+    "services": "Diensten",
+    "languages": "Talen",
+    "viewDetails": "Details bekijken",
+    "empty": "Geen bedrijven gevonden met deze filters.",
+    "demoNotice": "Demodata: deze bedrijven zijn fictief."
+  },
+  "companyDetail": {
     "contact": "Contact",
-    "phone": "Telefoon",
-    "email": "E-mail",
-    "services": "Aangeboden Diensten",
-    "languages": "Gesproken Talen",
-    "empty": "Geen bedrijven gevonden"
+    "website": "Website",
+    "reviewsTitle": "Reviews",
+    "noReviews": "Nog geen reviews. Wees de eerste!",
+    "yourReview": "Jouw review",
+    "writeReview": "Review schrijven",
+    "rating": "Score",
+    "comment": "Opmerking",
+    "commentPlaceholder": "Hoe was je ervaring?",
+    "submit": "Review plaatsen",
+    "update": "Review bijwerken",
+    "deleteReview": "Mijn review verwijderen",
+    "signInToReview": "Log in om een review te schrijven.",
+    "reviewSaved": "Bedankt! Je review is opgeslagen.",
+    "reviewDeleted": "Je review is verwijderd.",
+    "notFound": "Dit bedrijf bestaat niet (meer).",
+    "backToList": "Terug naar verhuizers",
+    "you": "jij"
   },
   "auth": {
-    "welcome": "Welkom Terug",
-    "createAccount": "Account Aanmaken",
+    "welcomeBack": "Welkom terug",
+    "createAccount": "Account aanmaken",
+    "signInSubtitle": "Log in om verder te gaan met je verhuisplanning",
+    "registerSubtitle": "Sluit je aan bij studenten die hun ideale thuis vinden",
+    "name": "Volledige naam",
     "email": "E-mail",
     "password": "Wachtwoord",
-    "name": "Volledige Naam",
+    "phone": "Telefoon",
+    "passwordHint": "Minstens 8 tekens, met een letter en een cijfer",
     "signIn": "Inloggen",
-    "register": "Registreren",
-    "noAccount": "Heb je geen account?",
-    "hasAccount": "Heb je al een account?",
-    "signInLink": "Inloggen",
-    "registerLink": "Maak er een"
+    "signUp": "Account aanmaken",
+    "noAccount": "Nog geen account?",
+    "haveAccount": "Heb je al een account?",
+    "switchToRegister": "Registreren",
+    "switchToLogin": "Inloggen",
+    "showPassword": "Wachtwoord tonen",
+    "hidePassword": "Wachtwoord verbergen",
+    "signedIn": "Welkom terug, {name}!",
+    "registered": "Je account is aangemaakt. Welkom, {name}!",
+    "signedOut": "Je bent uitgelogd."
   },
   "dashboard": {
-    "welcome": "Welkom terug",
+    "welcome": "Welkom terug, {name}!",
+    "subtitle": "Hier is een overzicht van je verhuizing.",
     "stats": {
-      "totalNotes": "Totaal Notities",
-      "activeTasks": "Actieve Taken",
-      "upcomingReminders": "Aankomende Herinneringen"
+      "moves": "Actieve verhuizingen",
+      "tasks": "Taken gedaan",
+      "overdue": "Te laat",
+      "notes": "Notities"
     },
-    "notes": {
-      "title": "Je Notities",
-      "add": "Notitie Toevoegen",
-      "edit": "Notitie Bewerken",
-      "save": "Notitie Opslaan",
-      "cancel": "Annuleren",
-      "noteTitle": "Notitietitel",
-      "content": "Inhoud",
-      "category": "Categorie",
-      "categories": {
-        "general": "Algemeen",
-        "task": "Taak",
-        "reminder": "Herinnering",
-        "checklist": "Checklist"
-      }
+    "nextMove": "Volgende verhuizing",
+    "noMove": "Je hebt nog geen verhuizing gepland.",
+    "startPlanning": "Begin met plannen",
+    "openMove": "Plan openen",
+    "daysLeft": "Vandaag | Morgen | Over {count} dagen",
+    "daysAgo": "{count} dag geleden | {count} dagen geleden",
+    "upcoming": "Komende taken",
+    "noUpcoming": "Geen openstaande taken met deadline. 🎉",
+    "notes": "Notities",
+    "newNote": "Nieuwe notitie",
+    "noNotes": "Nog geen notities. Maak je eerste!",
+    "searchNotes": "Notities zoeken"
+  },
+  "notes": {
+    "newTitle": "Nieuwe notitie",
+    "editTitle": "Notitie bewerken",
+    "title": "Titel",
+    "content": "Inhoud",
+    "category": "Categorie",
+    "move": "Gekoppelde verhuizing",
+    "noMove": "Geen",
+    "pinned": "Bovenaan vastzetten",
+    "pin": "Vastzetten",
+    "unpin": "Losmaken",
+    "saved": "Notitie opgeslagen.",
+    "deleted": "Notitie verwijderd.",
+    "categories": {
+      "general": "Algemeen",
+      "task": "Taak",
+      "reminder": "Herinnering",
+      "checklist": "Checklist"
     }
   },
-  "common": {
-    "loading": "Laden...",
-    "tryAgain": "Probeer Opnieuw",
-    "search": "Zoeken",
-    "filter": "Filter",
-    "sort": "Sorteren",
-    "perMonth": "per maand",
-    "month": "/maand",
-    "monthShort": "/mnd",
-    "km": "km"
+  "plan": {
+    "title": "Plan je verhuizing",
+    "subtitle": "Maak een verhuizing aan en krijg een persoonlijke checklist met deadlines.",
+    "guestTitle": "Je persoonlijke verhuisplanner",
+    "guestText": "Log in om verhuizingen aan te maken, taken met deadlines bij te houden en notities te bewaren, alles op één plek.",
+    "guestCta": "Log in om te beginnen",
+    "features": {
+      "checklist": "Nederlandse verhuischecklist voor je gegenereerd",
+      "deadlines": "Deadlines berekend vanaf je verhuisdatum",
+      "progress": "Houd voortgang en budget bij",
+      "notes": "Bewaar notities per verhuizing"
+    },
+    "myMoves": "Mijn verhuizingen",
+    "newMove": "Nieuwe verhuizing",
+    "noMoves": "Nog geen verhuizingen. Maak je eerste plan!",
+    "form": {
+      "title": "Titel",
+      "titlePlaceholder": "bijv. Verhuizing naar Utrecht",
+      "moveDate": "Verhuisdatum",
+      "from": "Van",
+      "fromPlaceholder": "Huidige stad of adres",
+      "to": "Naar",
+      "toPlaceholder": "Nieuwe stad of adres",
+      "budget": "Budget (€)",
+      "status": "Status",
+      "company": "Verhuisbedrijf",
+      "neighborhood": "Wijk",
+      "none": "Nog niet besloten",
+      "generateChecklist": "Aanbevolen checklist genereren",
+      "create": "Plan aanmaken",
+      "created": "Je verhuisplan staat klaar!"
+    },
+    "status": {
+      "planning": "In planning",
+      "in_progress": "Bezig",
+      "completed": "Afgerond",
+      "cancelled": "Geannuleerd"
+    },
+    "tasksDone": "{done} van {total} taken gedaan"
+  },
+  "move": {
+    "notFound": "Deze verhuizing bestaat niet of is niet van jou.",
+    "backToPlans": "Terug naar mijn verhuizingen",
+    "editMove": "Verhuizing bewerken",
+    "deleteMove": "Verhuizing verwijderen",
+    "deleteConfirm": "Deze verhuizing met alle taken en notities verwijderen?",
+    "deleted": "Verhuizing verwijderd.",
+    "updated": "Verhuizing bijgewerkt.",
+    "progress": "Voortgang",
+    "budget": "Budget",
+    "company": "Bedrijf",
+    "neighborhood": "Wijk",
+    "checklist": "Checklist",
+    "addTask": "Taak toevoegen",
+    "noTasks": "Nog geen taken.",
+    "filterAll": "Alle",
+    "filterOpen": "Open",
+    "filterDone": "Gedaan",
+    "overdue": "Te laat",
+    "due": "Deadline {date}",
+    "notes": "Notities voor deze verhuizing",
+    "task": {
+      "newTitle": "Nieuwe taak",
+      "editTitle": "Taak bewerken",
+      "title": "Titel",
+      "description": "Omschrijving",
+      "category": "Categorie",
+      "priority": "Prioriteit",
+      "dueDate": "Deadline",
+      "saved": "Taak opgeslagen.",
+      "deleted": "Taak verwijderd.",
+      "markDone": "Markeren als gedaan",
+      "markOpen": "Markeren als open"
+    },
+    "priorities": {
+      "low": "Laag",
+      "medium": "Gemiddeld",
+      "high": "Hoog"
+    },
+    "categories": {
+      "administration": "Administratie",
+      "housing": "Woning",
+      "packing": "Inpakken",
+      "utilities": "Nutsvoorzieningen",
+      "transport": "Vervoer",
+      "finance": "Financiën",
+      "other": "Overig"
+    }
+  },
+  "account": {
+    "title": "Accountinstellingen",
+    "profile": "Profiel",
+    "profileSaved": "Profiel bijgewerkt.",
+    "preferredLanguage": "Voorkeurstaal",
+    "security": "Beveiliging",
+    "currentPassword": "Huidig wachtwoord",
+    "newPassword": "Nieuw wachtwoord",
+    "changePassword": "Wachtwoord wijzigen",
+    "passwordChanged": "Wachtwoord gewijzigd. Andere apparaten zijn uitgelogd.",
+    "sessions": "Sessies",
+    "sessionsText": "Ingelogd op een gedeeld of verloren apparaat? Log overal uit.",
+    "logoutAll": "Overal uitloggen",
+    "dangerZone": "Gevarenzone",
+    "deleteText": "Verwijder je account, verhuizingen, taken, notities en reviews definitief.",
+    "deleteAccount": "Account verwijderen",
+    "deleteConfirmLabel": "Voer je wachtwoord in om te bevestigen",
+    "accountDeleted": "Je account is verwijderd.",
+    "memberSince": "Lid sinds {date}"
+  },
+  "notFound": {
+    "title": "Pagina niet gevonden",
+    "text": "De pagina die je zoekt bestaat niet of is verplaatst.",
+    "home": "Naar home"
   },
   "footer": {
-    "tagline": "Verhuizen eenvoudig gemaakt.",
-    "product": "PRODUCT",
-    "resources": "BRONNEN",
-    "company": "BEDRIJF",
-    "neighborhoods": "Buurten",
-    "companies": "Bedrijven",
-    "planMove": "Plan Verhuizing",
+    "tagline": "Verhuizen, simpel gemaakt voor studenten in Nederland.",
+    "product": "Product",
+    "resources": "Bronnen",
+    "neighborhoods": "Wijken",
+    "companies": "Verhuizers",
+    "planMove": "Verhuizing plannen",
     "github": "GitHub",
-    "documentation": "Documentatie",
-    "api": "API",
-    "about": "Over Ons",
-    "contact": "Contact",
-    "privacy": "Privacy",
-    "copyright": "Gemaakt met ❤️ voor studenten in Nederland."
+    "apiDocs": "API-documentatie",
+    "copyright": "Gebouwd met Swift, Vapor en Vue."
   }
 }

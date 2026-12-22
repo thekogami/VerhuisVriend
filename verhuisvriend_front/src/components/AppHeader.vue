@@ -1,118 +1,108 @@
-<template>
-  <header class="navbar">
-    <div class="container">
-      <div class="navbar-content">
-        <!-- Logo -->
-        <RouterLink to="/" class="logo">
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-            <rect width="32" height="32" rx="8" fill="currentColor"/>
-            <path d="M16 8L22 14H18V22H14V14H10L16 8Z" fill="white"/>
-          </svg>
-          <span>VerhuisVriend</span>
-        </RouterLink>
-
-        <!-- Desktop Navigation -->
-        <nav class="nav-links">
-          <RouterLink to="/">{{ $t('nav.home') }}</RouterLink>
-          <RouterLink to="/neighborhoods">{{ $t('nav.neighborhoods') }}</RouterLink>
-          <RouterLink to="/companies">{{ $t('nav.companies') }}</RouterLink>
-          <RouterLink to="/plan">{{ $t('nav.planMove') }}</RouterLink>
-          <LanguageSelector />
-        </nav>
-
-        <!-- CTA Button -->
-        <div class="nav-actions">
-          <RouterLink v-if="!isLoggedIn" to="/auth" class="btn btn-primary">
-            {{ $t('nav.signIn') }}
-          </RouterLink>
-          <div v-else class="user-menu">
-            <RouterLink to="/dashboard" class="btn btn-secondary">
-              {{ $t('nav.dashboard') }}
-            </RouterLink>
-            <button @click="handleLogout" class="btn btn-ghost">
-              {{ $t('nav.logout') }}
-            </button>
-          </div>
-        </div>
-
-        <!-- Mobile Menu Toggle -->
-        <button class="mobile-toggle" @click="toggleMobileMenu" aria-label="Toggle menu">
-          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
-            <path v-if="!mobileMenuOpen" d="M4 6h16M4 12h16M4 18h16"/>
-            <path v-else d="M6 18L18 6M6 6l12 12"/>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Mobile Menu -->
-      <Transition name="mobile-menu">
-        <nav v-if="mobileMenuOpen" class="mobile-nav">
-          <RouterLink to="/" @click="closeMobileMenu">{{ $t('nav.home') }}</RouterLink>
-          <RouterLink to="/neighborhoods" @click="closeMobileMenu">{{ $t('nav.neighborhoods') }}</RouterLink>
-          <RouterLink to="/companies" @click="closeMobileMenu">{{ $t('nav.companies') }}</RouterLink>
-          <RouterLink to="/plan" @click="closeMobileMenu">{{ $t('nav.planMove') }}</RouterLink>
-          <div class="mobile-language">
-            <LanguageSelector />
-          </div>
-          <RouterLink v-if="!isLoggedIn" to="/auth" @click="closeMobileMenu" class="btn btn-primary">
-            {{ $t('nav.signIn') }}
-          </RouterLink>
-          <template v-else>
-            <RouterLink to="/dashboard" @click="closeMobileMenu" class="btn btn-secondary">
-              {{ $t('nav.dashboard') }}
-            </RouterLink>
-            <button @click="handleLogout" class="btn btn-ghost">
-              {{ $t('nav.logout') }}
-            </button>
-          </template>
-        </nav>
-      </Transition>
-    </div>
-  </header>
-</template>
-
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
-import { authApi } from '@/services/api'
+import { ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { useAuthStore } from '@/stores/auth'
+import { useToastStore } from '@/stores/toast'
 import LanguageSelector from './LanguageSelector.vue'
+import AppLogo from './AppLogo.vue'
 
+const auth = useAuthStore()
+const toast = useToastStore()
 const router = useRouter()
+const route = useRoute()
+const { t } = useI18n()
 const mobileMenuOpen = ref(false)
-const isLoggedIn = computed(() => !!localStorage.getItem('token'))
 
-const toggleMobileMenu = () => {
-  mobileMenuOpen.value = !mobileMenuOpen.value
-}
+const links = [
+  { to: '/', label: 'nav.home' },
+  { to: '/neighborhoods', label: 'nav.neighborhoods' },
+  { to: '/companies', label: 'nav.companies' },
+  { to: '/plan', label: 'nav.planMove' },
+]
 
-const closeMobileMenu = () => {
-  mobileMenuOpen.value = false
-}
+// Close the mobile menu on navigation.
+watch(() => route.fullPath, () => (mobileMenuOpen.value = false))
 
-const handleLogout = async () => {
-  try {
-    await authApi.logout()
-  } catch (error) {
-    console.error('Logout failed:', error)
-  } finally {
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
-    closeMobileMenu()
-    router.push('/')
-  }
+async function handleLogout() {
+  await auth.logout()
+  toast.info(t('auth.signedOut'))
+  router.push('/')
 }
 </script>
+
+<template>
+  <header class="navbar">
+    <div class="container navbar-content">
+      <RouterLink to="/" class="logo" aria-label="VerhuisVriend home">
+        <AppLogo />
+        <span>VerhuisVriend</span>
+      </RouterLink>
+
+      <nav class="nav-links" :aria-label="t('nav.home')">
+        <RouterLink v-for="link in links" :key="link.to" :to="link.to" :exact-active-class="link.to === '/' ? 'active' : ''" :active-class="link.to === '/' ? '' : 'active'">
+          {{ t(link.label) }}
+        </RouterLink>
+      </nav>
+
+      <div class="nav-actions">
+        <LanguageSelector />
+        <RouterLink v-if="!auth.isAuthenticated" to="/auth" class="btn btn-primary btn-sm">
+          {{ t('nav.signIn') }}
+        </RouterLink>
+        <template v-else>
+          <RouterLink to="/dashboard" class="btn btn-secondary btn-sm">{{ t('nav.dashboard') }}</RouterLink>
+          <RouterLink to="/account" class="icon-btn" :aria-label="t('nav.account')" :title="t('nav.account')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
+            </svg>
+          </RouterLink>
+          <button class="btn btn-ghost btn-sm" type="button" @click="handleLogout">{{ t('nav.logout') }}</button>
+        </template>
+      </div>
+
+      <button
+        class="icon-btn mobile-toggle"
+        type="button"
+        :aria-label="t('nav.toggleMenu')"
+        :aria-expanded="mobileMenuOpen"
+        aria-controls="mobile-nav"
+        @click="mobileMenuOpen = !mobileMenuOpen"
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path v-if="!mobileMenuOpen" d="M4 6h16M4 12h16M4 18h16" />
+          <path v-else d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <Transition name="slide">
+      <nav v-if="mobileMenuOpen" id="mobile-nav" class="container mobile-nav">
+        <RouterLink v-for="link in links" :key="link.to" :to="link.to">{{ t(link.label) }}</RouterLink>
+        <template v-if="auth.isAuthenticated">
+          <RouterLink to="/dashboard">{{ t('nav.dashboard') }}</RouterLink>
+          <RouterLink to="/account">{{ t('nav.account') }}</RouterLink>
+        </template>
+        <div class="mobile-footer">
+          <LanguageSelector />
+          <RouterLink v-if="!auth.isAuthenticated" to="/auth" class="btn btn-primary btn-sm">{{ t('nav.signIn') }}</RouterLink>
+          <button v-else class="btn btn-ghost btn-sm" type="button" @click="handleLogout">{{ t('nav.logout') }}</button>
+        </div>
+      </nav>
+    </Transition>
+  </header>
+</template>
 
 <style scoped>
 .navbar {
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--color-border);
-  padding: 1rem 0;
 }
 
 .navbar-content {
@@ -120,135 +110,93 @@ const handleLogout = async () => {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-lg);
+  height: 64px;
 }
 
 .logo {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text);
 }
 
-.logo svg {
-  color: var(--color-primary);
+.logo:hover {
+  color: var(--color-text);
 }
 
-.nav-links {
+.nav-links,
+.nav-actions {
   display: none;
-  gap: var(--space-lg);
   align-items: center;
-}
-
-.nav-links a {
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-soft);
-  transition: color var(--transition-fast);
-}
-
-.nav-links a:hover,
-.nav-links a.router-link-active {
-  color: var(--color-primary);
+  gap: var(--space-lg);
 }
 
 .nav-actions {
-  display: none;
-}
-
-.user-menu {
-  display: flex;
-  align-items: center;
   gap: var(--space-sm);
 }
 
-.mobile-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: none;
-  background: transparent;
-  color: var(--color-text);
-  cursor: pointer;
-  border-radius: var(--radius-md);
-  transition: background var(--transition-fast);
+.nav-links a {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-soft);
 }
 
-.mobile-toggle:hover {
-  background: var(--color-background-mute);
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--color-text);
 }
 
 .mobile-nav {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
-  padding: var(--space-lg) 0;
-  border-top: 1px solid var(--color-border);
-  margin-top: var(--space-md);
+  gap: var(--space-2xs);
+  padding-bottom: var(--space-lg);
 }
 
-.mobile-nav a {
+.mobile-nav a:not(.btn) {
   padding: var(--space-sm);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-soft);
   border-radius: var(--radius-md);
-  transition: all var(--transition-fast);
+  color: var(--color-text-soft);
+  font-weight: var(--font-weight-medium);
 }
 
-.mobile-nav a:hover,
-.mobile-nav a.router-link-active {
-  color: var(--color-primary);
-  background: var(--color-primary-soft);
+.mobile-nav a:not(.btn):hover,
+.mobile-nav a.router-link-exact-active:not(.btn) {
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
-.mobile-nav .btn {
-  width: 100%;
-  margin-top: var(--space-sm);
-}
-
-.mobile-language {
-  padding: var(--space-md) 0;
+.mobile-footer {
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: var(--space-md);
+  margin-top: var(--space-xs);
+  border-top: 1px solid var(--color-border);
 }
 
-/* Mobile menu transitions */
-.mobile-menu-enter-active,
-.mobile-menu-leave-active {
-  transition: all 0.3s ease;
-  transform-origin: top;
+.slide-enter-active,
+.slide-leave-active {
+  transition: opacity var(--transition-base), transform var(--transition-base);
 }
 
-.mobile-menu-enter-from,
-.mobile-menu-leave-to {
+.slide-enter-from,
+.slide-leave-to {
   opacity: 0;
-  transform: scaleY(0.8);
+  transform: translateY(-8px);
 }
 
-/* Desktop styles */
-@media (min-width: 768px) {
-  .nav-links {
-    display: flex;
-  }
-
+@media (min-width: 900px) {
+  .nav-links,
   .nav-actions {
-    display: block;
+    display: flex;
   }
 
   .mobile-toggle,
   .mobile-nav {
     display: none;
-  }
-}
-
-/* Dark mode */
-@media (prefers-color-scheme: dark) {
-  .navbar {
-    background: rgba(0, 0, 0, 0.8);
   }
 }
 </style>

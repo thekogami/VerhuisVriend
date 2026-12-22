@@ -3,168 +3,362 @@
     "home": "Início",
     "neighborhoods": "Bairros",
     "companies": "Empresas",
-    "planMove": "Planejar Mudança",
+    "planMove": "Planejar mudança",
     "signIn": "Entrar",
     "dashboard": "Painel",
-    "logout": "Sair"
+    "account": "Conta",
+    "logout": "Sair",
+    "toggleMenu": "Abrir/fechar menu",
+    "language": "Idioma",
+    "skipToContent": "Pular para o conteúdo"
+  },
+  "common": {
+    "loading": "Carregando…",
+    "tryAgain": "Tentar novamente",
+    "save": "Salvar",
+    "saving": "Salvando…",
+    "cancel": "Cancelar",
+    "delete": "Excluir",
+    "edit": "Editar",
+    "close": "Fechar",
+    "back": "Voltar",
+    "create": "Criar",
+    "search": "Buscar",
+    "optional": "opcional",
+    "km": "km",
+    "perMonth": "/mês",
+    "notAvailable": "N/D",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "pageOf": "Página {page} de {total}",
+    "confirmDelete": "Tem certeza? Esta ação não pode ser desfeita.",
+    "results": "{count} resultado | {count} resultados"
+  },
+  "errors": {
+    "generic": "Algo deu errado. Tente novamente.",
+    "network": "Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.",
+    "timeout": "A requisição demorou demais. Tente novamente.",
+    "rateLimited": "Muitas requisições. Aguarde um momento e tente novamente.",
+    "sessionExpired": "Sua sessão expirou. Entre novamente.",
+    "loadFailed": "Não foi possível carregar estes dados."
   },
   "home": {
     "hero": {
-      "title": "Mudar-se ficou simples.",
-      "subtitle": "Encontre seu bairro perfeito e empresa de mudanças na Holanda"
+      "title": "Mudança sem complicação.",
+      "subtitle": "Encontre o bairro ideal, compare empresas de mudança e planeje cada etapa da sua mudança na Holanda.",
+      "explore": "Explorar bairros",
+      "plan": "Planejar minha mudança"
     },
     "stats": {
-      "cities": "Principais Cidades Estudantis",
-      "companies": "Empresas Verificadas",
-      "from": "A partir de /mês"
+      "neighborhoods": "Bairros",
+      "cities": "Cidades universitárias",
+      "companies": "Empresas de mudança"
     },
     "neighborhoods": {
-      "title": "Melhores Bairros para Estudantes",
-      "viewAll": "Ver Todos os Bairros"
-    },
-    "companies": {
-      "title": "Empresas de Mudança em Destaque",
-      "viewAll": "Ver Todas as Empresas"
+      "title": "Melhores bairros para estudantes",
+      "subtitle": "Avaliados por aluguel, segurança, transporte e vida estudantil",
+      "viewAll": "Ver todos os bairros"
     },
     "features": {
-      "title": "Tudo Que Você Precisa",
+      "title": "Tudo o que você precisa",
       "subtitle": "Uma plataforma completa para organizar sua mudança",
       "maps": {
-        "title": "Mapas Interativos",
-        "description": "Explore bairros com mapas detalhados mostrando universidades, transporte e comodidades"
+        "title": "Mapas interativos",
+        "description": "Explore os bairros no mapa e descubra o que há por perto."
       },
       "companies": {
-        "title": "Empresas Confiáveis",
-        "description": "Conecte-se com empresas de mudança verificadas e avaliadas por estudantes como você"
+        "title": "Empresas avaliadas",
+        "description": "Compare empresas de mudança avaliadas por estudantes como você."
       },
       "planning": {
-        "title": "Planejamento Inteligente",
-        "description": "Organize tarefas, defina prioridades e acompanhe o progresso da sua mudança facilmente"
+        "title": "Checklist inteligente",
+        "description": "Receba um checklist de mudança holandês com prazos, do aviso ao senhorio até o registro na gemeente."
       },
       "budget": {
-        "title": "Amigável ao Orçamento",
-        "description": "Filtre bairros por preços de aluguel e encontre opções dentro do seu orçamento"
+        "title": "Cabe no bolso",
+        "description": "Filtre bairros pelo aluguel e acompanhe o orçamento da mudança."
       },
       "multilingual": {
         "title": "Multilíngue",
-        "description": "Disponível em vários idiomas para ajudar estudantes internacionais"
+        "description": "Disponível em seis idiomas para estudantes internacionais."
       },
-      "free": {
-        "title": "Grátis Para Sempre",
-        "description": "Todos os recursos completamente gratuitos para estudantes que se mudam para a Holanda"
+      "secure": {
+        "title": "Privado e seguro",
+        "description": "Seus planos e notas são visíveis apenas para você."
       }
     },
     "cta": {
-      "title": "Pronto para começar sua jornada?",
-      "subtitle": "Junte-se a milhares de estudantes que fizeram sua mudança sem estresse com o VerhuisVriend",
-      "button": "Planejar Minha Mudança Agora"
+      "title": "Pronto para começar sua mudança?",
+      "subtitle": "Crie uma conta gratuita e receba um checklist personalizado em segundos.",
+      "button": "Começar"
     }
   },
   "neighborhoods": {
-    "title": "Encontre Seu Bairro Perfeito",
-    "subtitle": "Explore áreas ideais para estudantes em toda a Holanda",
+    "title": "Encontre seu bairro",
+    "subtitle": "Descubra bairros amigáveis para estudantes em toda a Holanda",
     "filters": {
+      "search": "Buscar",
+      "searchPlaceholder": "Nome ou cidade",
       "city": "Cidade",
-      "allCities": "Todas as Cidades",
-      "maxRent": "Aluguel Máx (€/mês)",
-      "clearFilters": "Limpar Filtros"
+      "allCities": "Todas as cidades",
+      "maxRent": "Aluguel máx. (€)",
+      "minRating": "Nota mín.",
+      "any": "Qualquer",
+      "sort": "Ordenar por",
+      "sortRating": "Mais bem avaliados",
+      "sortRent": "Menor aluguel",
+      "sortName": "Nome",
+      "clear": "Limpar filtros"
     },
-    "stats": {
-      "studentRating": "Avaliação dos Estudantes",
-      "averageRent": "/mês",
-      "distance": "km"
-    },
-    "empty": "Nenhum bairro encontrado com seus critérios"
+    "empty": "Nenhum bairro corresponde aos filtros."
   },
   "neighborhoodDetail": {
     "back": "Voltar",
     "location": "Localização",
-    "locationDetails": "Detalhes da Localização",
-    "housing": "Moradia",
-    "studentRating": "Avaliação dos Estudantes",
-    "universityDistance": "Distância da Universidade",
-    "coordinates": "Coordenadas",
-    "averageRent": "Aluguel Médio",
-    "basedOnReviews": "Baseado em avaliações de estudantes",
-    "pricing": "Informações de Preço",
-    "priceRange": "Faixa de Preço",
-    "amenities": "Comodidades Próximas",
-    "loading": "Carregando bairro...",
-    "backToList": "Voltar aos Bairros"
+    "about": "Sobre",
+    "averageRent": "Aluguel médio",
+    "studentRating": "Nota dos estudantes",
+    "safety": "Segurança",
+    "transport": "Transporte público",
+    "universityDistance": "Distância da universidade",
+    "amenities": "Comodidades",
+    "tags": "Características",
+    "nearby": "Bairros próximos",
+    "notFound": "Este bairro não existe (mais).",
+    "backToList": "Voltar para os bairros",
+    "planHere": "Planejar mudança para cá",
+    "away": "a {distance} km"
   },
   "companies": {
-    "title": "Empresas de Mudança",
-    "subtitle": "Encontre serviços de mudança confiáveis em toda a Holanda",
-    "serviceArea": "Área de Serviço",
+    "title": "Empresas de mudança",
+    "subtitle": "Compare empresas e leia avaliações de outros estudantes",
+    "filters": {
+      "search": "Buscar",
+      "searchPlaceholder": "Empresa ou serviço",
+      "city": "Área de atendimento",
+      "language": "Idioma",
+      "any": "Qualquer",
+      "sort": "Ordenar por",
+      "sortRating": "Mais bem avaliadas",
+      "sortPrice": "Menor preço",
+      "sortName": "Nome"
+    },
+    "from": "A partir de {price}",
+    "reviews": "Nenhuma avaliação | {count} avaliação | {count} avaliações",
+    "serviceAreas": "Áreas de atendimento",
+    "services": "Serviços",
+    "languages": "Idiomas",
+    "viewDetails": "Ver detalhes",
+    "empty": "Nenhuma empresa corresponde aos filtros.",
+    "demoNotice": "Dados de demonstração: estas empresas são fictícias."
+  },
+  "companyDetail": {
     "contact": "Contato",
-    "phone": "Telefone",
-    "email": "E-mail",
-    "services": "Serviços Oferecidos",
-    "languages": "Idiomas Falados",
-    "empty": "Nenhuma empresa encontrada"
+    "website": "Site",
+    "reviewsTitle": "Avaliações",
+    "noReviews": "Ainda não há avaliações. Seja o primeiro!",
+    "yourReview": "Sua avaliação",
+    "writeReview": "Escrever avaliação",
+    "rating": "Nota",
+    "comment": "Comentário",
+    "commentPlaceholder": "Como foi sua experiência?",
+    "submit": "Enviar avaliação",
+    "update": "Atualizar avaliação",
+    "deleteReview": "Excluir minha avaliação",
+    "signInToReview": "Entre para escrever uma avaliação.",
+    "reviewSaved": "Obrigado! Sua avaliação foi salva.",
+    "reviewDeleted": "Sua avaliação foi excluída.",
+    "notFound": "Esta empresa não existe (mais).",
+    "backToList": "Voltar para as empresas",
+    "you": "você"
   },
   "auth": {
-    "welcome": "Bem-vindo de Volta",
-    "createAccount": "Criar Conta",
+    "welcomeBack": "Bem-vindo de volta",
+    "createAccount": "Criar conta",
+    "signInSubtitle": "Entre para continuar planejando sua mudança",
+    "registerSubtitle": "Junte-se a estudantes que estão encontrando o lar ideal",
+    "name": "Nome completo",
     "email": "E-mail",
     "password": "Senha",
-    "name": "Nome Completo",
+    "phone": "Telefone",
+    "passwordHint": "Pelo menos 8 caracteres, incluindo uma letra e um número",
     "signIn": "Entrar",
-    "register": "Registrar",
+    "signUp": "Criar conta",
     "noAccount": "Não tem uma conta?",
-    "hasAccount": "Já tem uma conta?",
-    "signInLink": "Entrar",
-    "registerLink": "Criar uma"
+    "haveAccount": "Já tem uma conta?",
+    "switchToRegister": "Cadastre-se",
+    "switchToLogin": "Entrar",
+    "showPassword": "Mostrar senha",
+    "hidePassword": "Ocultar senha",
+    "signedIn": "Bem-vindo de volta, {name}!",
+    "registered": "Sua conta foi criada. Bem-vindo, {name}!",
+    "signedOut": "Você saiu da sua conta."
   },
   "dashboard": {
-    "welcome": "Bem-vindo de volta",
+    "welcome": "Bem-vindo de volta, {name}!",
+    "subtitle": "Aqui está um resumo da sua mudança.",
     "stats": {
-      "totalNotes": "Total de Notas",
-      "activeTasks": "Tarefas Ativas",
-      "upcomingReminders": "Próximos Lembretes"
+      "moves": "Mudanças ativas",
+      "tasks": "Tarefas concluídas",
+      "overdue": "Atrasadas",
+      "notes": "Notas"
     },
-    "notes": {
-      "title": "Suas Notas",
-      "add": "Adicionar Nota",
-      "edit": "Editar Nota",
-      "save": "Salvar Nota",
-      "cancel": "Cancelar",
-      "noteTitle": "Título da Nota",
-      "content": "Conteúdo",
-      "category": "Categoria",
-      "categories": {
-        "general": "Geral",
-        "task": "Tarefa",
-        "reminder": "Lembrete",
-        "checklist": "Lista de Verificação"
-      }
+    "nextMove": "Próxima mudança",
+    "noMove": "Você ainda não planejou uma mudança.",
+    "startPlanning": "Começar a planejar",
+    "openMove": "Abrir plano",
+    "daysLeft": "Hoje | Amanhã | Em {count} dias",
+    "daysAgo": "Há {count} dia | Há {count} dias",
+    "upcoming": "Próximas tarefas",
+    "noUpcoming": "Nenhuma tarefa pendente com prazo. 🎉",
+    "notes": "Notas",
+    "newNote": "Nova nota",
+    "noNotes": "Nenhuma nota ainda. Crie a primeira!",
+    "searchNotes": "Buscar notas"
+  },
+  "notes": {
+    "newTitle": "Nova nota",
+    "editTitle": "Editar nota",
+    "title": "Título",
+    "content": "Conteúdo",
+    "category": "Categoria",
+    "move": "Mudança vinculada",
+    "noMove": "Nenhuma",
+    "pinned": "Fixar no topo",
+    "pin": "Fixar",
+    "unpin": "Desafixar",
+    "saved": "Nota salva.",
+    "deleted": "Nota excluída.",
+    "categories": {
+      "general": "Geral",
+      "task": "Tarefa",
+      "reminder": "Lembrete",
+      "checklist": "Checklist"
     }
   },
-  "common": {
-    "loading": "Carregando...",
-    "tryAgain": "Tentar Novamente",
-    "search": "Buscar",
-    "filter": "Filtrar",
-    "sort": "Ordenar",
-    "perMonth": "por mês",
-    "month": "/mês",
-    "monthShort": "/mês",
-    "km": "km"
+  "plan": {
+    "title": "Planeje sua mudança",
+    "subtitle": "Crie uma mudança e receba um checklist personalizado com prazos.",
+    "guestTitle": "Seu planejador de mudança pessoal",
+    "guestText": "Entre para criar mudanças, acompanhar tarefas com prazos e guardar notas, tudo em um só lugar.",
+    "guestCta": "Entrar para começar",
+    "features": {
+      "checklist": "Checklist de mudança holandês gerado para você",
+      "deadlines": "Prazos calculados a partir da data da mudança",
+      "progress": "Acompanhe o progresso e o orçamento",
+      "notes": "Guarde notas por mudança"
+    },
+    "myMoves": "Minhas mudanças",
+    "newMove": "Nova mudança",
+    "noMoves": "Nenhuma mudança ainda. Crie seu primeiro plano!",
+    "form": {
+      "title": "Título",
+      "titlePlaceholder": "ex.: Mudança para Utrecht",
+      "moveDate": "Data da mudança",
+      "from": "De",
+      "fromPlaceholder": "Cidade ou endereço atual",
+      "to": "Para",
+      "toPlaceholder": "Nova cidade ou endereço",
+      "budget": "Orçamento (€)",
+      "status": "Status",
+      "company": "Empresa de mudança",
+      "neighborhood": "Bairro",
+      "none": "Ainda não decidido",
+      "generateChecklist": "Gerar o checklist recomendado",
+      "create": "Criar plano",
+      "created": "Seu plano de mudança está pronto!"
+    },
+    "status": {
+      "planning": "Planejando",
+      "in_progress": "Em andamento",
+      "completed": "Concluída",
+      "cancelled": "Cancelada"
+    },
+    "tasksDone": "{done} de {total} tarefas concluídas"
+  },
+  "move": {
+    "notFound": "Esta mudança não existe ou não é sua.",
+    "backToPlans": "Voltar para minhas mudanças",
+    "editMove": "Editar mudança",
+    "deleteMove": "Excluir mudança",
+    "deleteConfirm": "Excluir esta mudança com todas as tarefas e notas?",
+    "deleted": "Mudança excluída.",
+    "updated": "Mudança atualizada.",
+    "progress": "Progresso",
+    "budget": "Orçamento",
+    "company": "Empresa",
+    "neighborhood": "Bairro",
+    "checklist": "Checklist",
+    "addTask": "Adicionar tarefa",
+    "noTasks": "Nenhuma tarefa ainda.",
+    "filterAll": "Todas",
+    "filterOpen": "Pendentes",
+    "filterDone": "Concluídas",
+    "overdue": "Atrasada",
+    "due": "Prazo: {date}",
+    "notes": "Notas desta mudança",
+    "task": {
+      "newTitle": "Nova tarefa",
+      "editTitle": "Editar tarefa",
+      "title": "Título",
+      "description": "Descrição",
+      "category": "Categoria",
+      "priority": "Prioridade",
+      "dueDate": "Prazo",
+      "saved": "Tarefa salva.",
+      "deleted": "Tarefa excluída.",
+      "markDone": "Marcar como concluída",
+      "markOpen": "Marcar como pendente"
+    },
+    "priorities": {
+      "low": "Baixa",
+      "medium": "Média",
+      "high": "Alta"
+    },
+    "categories": {
+      "administration": "Burocracia",
+      "housing": "Moradia",
+      "packing": "Embalagem",
+      "utilities": "Contas e serviços",
+      "transport": "Transporte",
+      "finance": "Finanças",
+      "other": "Outros"
+    }
+  },
+  "account": {
+    "title": "Configurações da conta",
+    "profile": "Perfil",
+    "profileSaved": "Perfil atualizado.",
+    "preferredLanguage": "Idioma preferido",
+    "security": "Segurança",
+    "currentPassword": "Senha atual",
+    "newPassword": "Nova senha",
+    "changePassword": "Alterar senha",
+    "passwordChanged": "Senha alterada. Os outros dispositivos foram desconectados.",
+    "sessions": "Sessões",
+    "sessionsText": "Entrou em um dispositivo compartilhado ou perdido? Encerre todas as sessões.",
+    "logoutAll": "Sair de todos os dispositivos",
+    "dangerZone": "Zona de perigo",
+    "deleteText": "Excluir permanentemente sua conta, mudanças, tarefas, notas e avaliações.",
+    "deleteAccount": "Excluir conta",
+    "deleteConfirmLabel": "Digite sua senha para confirmar",
+    "accountDeleted": "Sua conta foi excluída.",
+    "memberSince": "Membro desde {date}"
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "text": "A página que você procura não existe ou foi movida.",
+    "home": "Ir para o início"
   },
   "footer": {
-    "tagline": "Mudar-se ficou simples.",
-    "product": "PRODUTO",
-    "resources": "RECURSOS",
-    "company": "EMPRESA",
+    "tagline": "Mudança sem complicação para estudantes na Holanda.",
+    "product": "Produto",
+    "resources": "Recursos",
     "neighborhoods": "Bairros",
     "companies": "Empresas",
-    "planMove": "Planejar Mudança",
+    "planMove": "Planejar mudança",
     "github": "GitHub",
-    "documentation": "Documentação",
-    "api": "API",
-    "about": "Sobre",
-    "contact": "Contato",
-    "privacy": "Privacidade",
-    "copyright": "Feito com ❤️ para estudantes na Holanda."
+    "apiDocs": "Documentação da API",
+    "copyright": "Feito com Swift, Vapor e Vue."
   }
 }

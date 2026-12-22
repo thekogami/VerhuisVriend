@@ -1,74 +1,90 @@
-# Docker Compose file for Vapor
+# VerhuisVriend: full local stack
 #
-# Install Docker on your system to run and test
-# your Vapor app in a production-like environment.
+#   cp .env.example .env        # optional: override defaults
+#   docker compose up --build   # Postgres + API (auto-migrates) + web
 #
-# Note: This file is intended for testing and does not
-# implement best practices for a production deployment.
+#   Web:  http://localhost:8080
+#   API:  http://localhost:8081/api/v1   (also proxied by the web container at /api)
 #
-# Learn more: https://docs.docker.com/compose/reference/
-#
-#   Build images: docker-compose build
-#      Start app: docker-compose up app
-# Start database: docker-compose up db
-# Run migrations: docker-compose run migrate
-#       Stop all: docker-compose down (add -v to wipe db)
-#
-version: '3.7'
+#   Wipe the database: docker compose down -v
 
-volumes:
-  db_data:
-
-x-shared_environment: &shared_environment
-  LOG_LEVEL: ${LOG_LEVEL:-debug}
+x-db-credentials: &db_credentials
   DATABASE_HOST: db
-  DATABASE_NAME: vapor_database
-  DATABASE_USERNAME: vapor_username
-  DATABASE_PASSWORD: vapor_password
-  
+  DATABASE_NAME: ${POSTGRES_DB:-vapor_database}
+  DATABASE_USERNAME: ${POSTGRES_USER:-vapor_username}
+  DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-vapor_password}
+  DATABASE_TLS: disable
+
 services:
-  app:
-    image: verhuis-vriend:latest
-    build:
-      context: .
-    environment:
-      <<: *shared_environment
-    depends_on:
-      - db
-    ports:
-      - '8081:8081'
-    # user: '0' # uncomment to run as root for testing purposes even though Dockerfile defines 'vapor' user.
-    command: ["serve", "--env", "production", "--hostname", "0.0.0.0", "--port", "8081"]
-  migrate:
-    image: verhuis-vriend:latest
-    build:
-      context: .
-    environment:
-      <<: *shared_environment
-    depends_on:
-      - db
-    command: ["migrate", "--yes"]
-    deploy:
-      replicas: 0
-  revert:
-    image: verhuis-vriend:latest
-    build:
-      context: .
-    environment:
-      <<: *shared_environment
-    depends_on:
-      - db
-    command: ["migrate", "--revert", "--yes"]
-    deploy:
-      replicas: 0
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     volumes:
       - db_data:/var/lib/postgresql/data/pgdata
     environment:
       PGDATA: /var/lib/postgresql/data/pgdata
-      POSTGRES_USER: vapor_username
-      POSTGRES_PASSWORD: vapor_password
-      POSTGRES_DB: vapor_database
+      POSTGRES_USER: ${POSTGRES_USER:-vapor_username}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vapor_password}
+      POSTGRES_DB: ${POSTGRES_DB:-vapor_database}
     ports:
-      - '5432:5432'
+      - "127.0.0.1:5432:5432" # bound to localhost only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    image: verhuis-vriend-api:latest
+    build:
+      context: .
+    restart: unless-stopped
+    environment:
+      <<: *db_credentials
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      AUTO_MIGRATE: "true"
+      TRUST_PROXY: "true"
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8080,http://localhost:5173}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8081:8080"
+
+  web:
+    image: verhuis-vriend-web:latest
+    build:
+      context: ./verhuisvriend_front
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:8080:80"
+
+  # One-off tasks (not started by `up`):
+  #   docker compose run --rm migrate
+  #   docker compose run --rm revert
+  migrate:
+    image: verhuis-vriend-api:latest
+    environment:
+      <<: *db_credentials
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["migrate", "--yes"]
+    profiles: ["tools"]
+
+  revert:
+    image: verhuis-vriend-api:latest
+    environment:
+      <<: *db_credentials
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["migrate", "--revert", "--all", "--yes"]
+    profiles: ["tools"]
+
+volumes:
+  db_data:

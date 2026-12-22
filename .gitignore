@@ -51,9 +51,10 @@ npm-debug.log*
 *.tmp
 *.temp
 
-# --- Git ---
-# Ignore local Git config
-.git/config
+# --- Node (frontend) ---
+node_modules/
+dist/
+coverage/
 
 # --- Cache files ---
 *.cache

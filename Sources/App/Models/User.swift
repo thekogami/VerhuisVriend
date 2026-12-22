@@ -1,8 +1,13 @@
-import Vapor
 import Fluent
+import Vapor
 
-final class User: Model, Content, Authenticatable, @unchecked Sendable {
+final class User: Model, Authenticatable, @unchecked Sendable {
     static let schema = "users"
+
+    enum Role: String, Codable, Sendable, CaseIterable {
+        case user
+        case admin
+    }
 
     @ID(key: .id)
     var id: UUID?
@@ -10,78 +15,65 @@ final class User: Model, Content, Authenticatable, @unchecked Sendable {
     @Field(key: "name")
     var name: String
 
+    /// Always stored lower-cased and trimmed (see `User.normalize(email:)`), backed by a unique index.
     @Field(key: "email")
     var email: String
 
     @Field(key: "password_hash")
     var passwordHash: String
 
-    @Field(key: "status")
-    var status: Bool
+    @Field(key: "role")
+    var role: Role
 
-    @Field(key: "avatar")
-    var avatar: String?
+    @Field(key: "is_active")
+    var isActive: Bool
 
-    @Field(key: "phone")
+    @OptionalField(key: "phone")
     var phone: String?
+
+    @OptionalField(key: "preferred_locale")
+    var preferredLocale: String?
+
+    @OptionalField(key: "last_login_at")
+    var lastLoginAt: Date?
 
     @Timestamp(key: "created_at", on: .create)
     var createdAt: Date?
 
     @Timestamp(key: "updated_at", on: .update)
     var updatedAt: Date?
-    
+
+    @Children(for: \.$user)
+    var moves: [Move]
+
     @Children(for: \.$user)
     var notes: [Note]
 
-    init() { }
+    init() {}
 
-    init(id: UUID? = nil, name: String, email: String, passwordHash: String, status: Bool = true, avatar: String? = nil, phone: String? = nil) {
+    init(
+        id: UUID? = nil,
+        name: String,
+        email: String,
+        passwordHash: String,
+        role: Role = .user,
+        isActive: Bool = true,
+        phone: String? = nil,
+        preferredLocale: String? = nil
+    ) {
         self.id = id
         self.name = name
-        self.email = email
+        self.email = User.normalize(email: email)
         self.passwordHash = passwordHash
-        self.status = status
-        self.avatar = avatar
+        self.role = role
+        self.isActive = isActive
         self.phone = phone
+        self.preferredLocale = preferredLocale
     }
-}
 
-extension User {
-    struct Create: Content {
-        var name: String
-        var email: String
-        var password: String
-        var phone: String?
-    }
-    
-    struct Login: Content {
-        var email: String
-        var password: String
-    }
-    
-    struct Public: Content {
-        var id: UUID?
-        var name: String
-        var email: String
-        var avatar: String?
-        var phone: String?
-        var createdAt: Date?
-    }
-    
-    struct AuthResponse: Content {
-        var user: Public
-        var token: String
-    }
-    
-    func asPublic() -> Public {
-        Public(
-            id: id,
-            name: name,
-            email: email,
-            avatar: avatar,
-            phone: phone,
-            createdAt: createdAt
-        )
+    var isAdmin: Bool { role == .admin }
+
+    static func normalize(email: String) -> String {
+        email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 }

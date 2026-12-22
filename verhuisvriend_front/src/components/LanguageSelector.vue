@@ -1,81 +1,88 @@
-<template>
-  <div class="language-selector">
-    <button
-      @click="toggleDropdown"
-      class="language-button"
-      :class="{ active: isOpen }"
-      aria-label="Select language"
-    >
-      <span class="flag">{{ currentFlag }}</span>
-      <span class="language-code">{{ currentLocale.toUpperCase() }}</span>
-      <span class="arrow">{{ isOpen ? '▲' : '▼' }}</span>
-    </button>
-
-    <transition name="dropdown">
-      <div v-if="isOpen" class="language-dropdown">
-        <button
-          v-for="lang in languages"
-          :key="lang.code"
-          @click="changeLanguage(lang.code)"
-          class="language-option"
-          :class="{ selected: currentLocale === lang.code }"
-        >
-          <span class="flag">{{ lang.flag }}</span>
-          <span class="language-name">{{ lang.name }}</span>
-        </button>
-      </div>
-    </transition>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { setLocale } from '@/i18n'
+import { useAuthStore } from '@/stores/auth'
+import { accountApi } from '@/services/api'
 
-const { locale } = useI18n()
+const { locale, t } = useI18n()
+const auth = useAuthStore()
 const isOpen = ref(false)
+const root = ref<HTMLElement | null>(null)
 
 const languages = [
-  { code: 'nl', name: 'Nederlands', flag: '🇳🇱' },
-  { code: 'en', name: 'English', flag: '🇬🇧' },
-  { code: 'pt', name: 'Português', flag: '🇧🇷' },
-  { code: 'es', name: 'Español', flag: '🇪🇸' },
-  { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
-  { code: 'fr', name: 'Français', flag: '🇫🇷' }
+  { code: 'en', name: 'English' },
+  { code: 'nl', name: 'Nederlands' },
+  { code: 'pt', name: 'Português' },
+  { code: 'es', name: 'Español' },
+  { code: 'de', name: 'Deutsch' },
+  { code: 'fr', name: 'Français' },
 ]
 
-const currentLocale = computed(() => locale.value)
+const current = computed(() => languages.find((l) => l.code === locale.value) ?? languages[0]!)
 
-const currentFlag = computed(() => {
-  const lang = languages.find(l => l.code === locale.value)
-  return lang?.flag || '🌐'
-})
-
-const toggleDropdown = () => {
-  isOpen.value = !isOpen.value
-}
-
-const changeLanguage = (code: string) => {
-  locale.value = code
-  localStorage.setItem('locale', code)
+function choose(code: string) {
+  setLocale(code)
   isOpen.value = false
-}
-
-const closeDropdown = (e: MouseEvent) => {
-  const target = e.target as HTMLElement
-  if (!target.closest('.language-selector')) {
-    isOpen.value = false
+  // Remember the preference on the account too (best effort).
+  if (auth.isAuthenticated) {
+    accountApi.update({ preferredLocale: code }).then(auth.setUser).catch(() => {})
   }
 }
 
-onMounted(() => {
-  document.addEventListener('click', closeDropdown)
-})
+function onDocumentClick(event: MouseEvent) {
+  if (root.value && !root.value.contains(event.target as Node)) isOpen.value = false
+}
 
-onUnmounted(() => {
-  document.removeEventListener('click', closeDropdown)
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') isOpen.value = false
+}
+
+onMounted(() => {
+  document.addEventListener('click', onDocumentClick)
+  document.addEventListener('keydown', onKeydown)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('click', onDocumentClick)
+  document.removeEventListener('keydown', onKeydown)
 })
 </script>
+
+<template>
+  <div ref="root" class="language-selector">
+    <button
+      type="button"
+      class="language-button"
+      :aria-label="t('nav.language')"
+      aria-haspopup="listbox"
+      :aria-expanded="isOpen"
+      @click="isOpen = !isOpen"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" />
+      </svg>
+      <span>{{ current.code.toUpperCase() }}</span>
+    </button>
+
+    <Transition name="dropdown">
+      <ul v-if="isOpen" class="language-dropdown" role="listbox" :aria-label="t('nav.language')">
+        <li v-for="lang in languages" :key="lang.code">
+          <button
+            type="button"
+            role="option"
+            :aria-selected="lang.code === locale"
+            :class="{ selected: lang.code === locale }"
+            :lang="lang.code"
+            @click="choose(lang.code)"
+          >
+            {{ lang.name }}
+          </button>
+        </li>
+      </ul>
+    </Transition>
+  </div>
+</template>
 
 <style scoped>
 .language-selector {
@@ -85,88 +92,63 @@ onUnmounted(() => {
 .language-button {
   display: flex;
   align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-xs) var(--space-sm);
+  gap: var(--space-2xs);
+  padding: 0.35rem 0.6rem;
   background: transparent;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text);
+  border-radius: var(--radius-full);
+  color: var(--color-text-soft);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
-  transition: all var(--transition-fast);
-  font-size: var(--font-size-sm);
 }
 
-.language-button:hover,
-.language-button.active {
-  background: var(--color-surface);
+.language-button:hover {
+  color: var(--color-text);
   border-color: var(--color-border-hover);
-}
-
-.flag {
-  font-size: 1.2em;
-  line-height: 1;
-}
-
-.language-code {
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0.05em;
-}
-
-.arrow {
-  font-size: 0.7em;
-  opacity: 0.6;
 }
 
 .language-dropdown {
   position: absolute;
-  top: calc(100% + var(--space-xs));
+  top: calc(100% + 6px);
   right: 0;
+  min-width: 160px;
+  list-style: none;
+  padding: var(--space-2xs);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: 0 4px 12px var(--color-shadow);
-  min-width: 160px;
-  z-index: 1000;
-  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 30px var(--color-shadow);
+  z-index: 1100;
 }
 
-.language-option {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
+.language-dropdown button {
   width: 100%;
-  padding: var(--space-sm) var(--space-md);
+  padding: var(--space-xs) var(--space-sm);
   background: transparent;
   border: none;
-  color: var(--color-text);
-  cursor: pointer;
-  transition: background var(--transition-fast);
+  border-radius: var(--radius-md);
   text-align: left;
-}
-
-.language-option:hover {
-  background: var(--color-background-soft);
-}
-
-.language-option.selected {
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-}
-
-.language-name {
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  cursor: pointer;
 }
 
-/* Dropdown animation */
+.language-dropdown button:hover {
+  background: var(--color-surface-raised);
+}
+
+.language-dropdown button.selected {
+  color: var(--color-primary-hover);
+}
+
 .dropdown-enter-active,
 .dropdown-leave-active {
-  transition: all var(--transition-fast);
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
 }
 
 .dropdown-enter-from,
 .dropdown-leave-to {
   opacity: 0;
-  transform: translateY(-8px);
+  transform: translateY(-4px);
 }
 </style>

@@ -1,239 +1,196 @@
-<template>
-  <div class="auth-container">
-    <div class="auth-card">
-      <div class="auth-header">
-        <h1>{{ isLogin ? 'Welcome Back' : 'Create Account' }}</h1>
-        <p>{{ isLogin ? 'Sign in to continue your moving journey' : 'Join thousands of students finding their perfect home' }}</p>
-      </div>
-
-      <form @submit.prevent="handleSubmit" class="auth-form">
-        <div v-if="error" class="error-message">
-          {{ error }}
-        </div>
-
-        <div v-if="!isLogin" class="form-group">
-          <label for="name">Full Name</label>
-          <input
-            id="name"
-            v-model="form.name"
-            type="text"
-            placeholder="John Doe"
-            required
-          />
-        </div>
-
-        <div class="form-group">
-          <label for="email">Email</label>
-          <input
-            id="email"
-            v-model="form.email"
-            type="email"
-            placeholder="john@example.com"
-            required
-          />
-        </div>
-
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input
-            id="password"
-            v-model="form.password"
-            type="password"
-            :placeholder="isLogin ? 'Enter your password' : 'At least 6 characters'"
-            required
-          />
-        </div>
-
-        <div v-if="!isLogin" class="form-group">
-          <label for="phone">Phone (optional)</label>
-          <input
-            id="phone"
-            v-model="form.phone"
-            type="tel"
-            placeholder="+31 6 12345678"
-          />
-        </div>
-
-        <button type="submit" class="btn btn-primary btn-full" :disabled="loading">
-          <span v-if="!loading">{{ isLogin ? 'Sign In' : 'Create Account' }}</span>
-          <span v-else class="spinner"></span>
-        </button>
-      </form>
-
-      <div class="auth-footer">
-        <p>
-          {{ isLogin ? "Don't have an account?" : 'Already have an account?' }}
-          <button @click="toggleMode" class="link-button">
-            {{ isLogin ? 'Sign up' : 'Sign in' }}
-          </button>
-        </p>
-      </div>
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
-import { useRouter } from 'vue-router'
-import { authApi } from '@/services/api'
+import { computed, reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { useAuthStore } from '@/stores/auth'
+import { useToastStore } from '@/stores/toast'
+import { getErrorMessage } from '@/services/http'
+import { safeRedirect } from '@/utils/redirect'
+import { setLocale } from '@/i18n'
+import AppLogo from '@/components/AppLogo.vue'
 
+const auth = useAuthStore()
+const toast = useToastStore()
+const route = useRoute()
 const router = useRouter()
-const isLogin = ref(true)
+const { t, locale } = useI18n()
+
+const isLogin = ref(route.query.mode !== 'register')
 const loading = ref(false)
 const error = ref('')
+const showPassword = ref(false)
+const form = reactive({ name: '', email: '', password: '', phone: '' })
 
-const form = reactive({
-  name: '',
-  email: '',
-  password: '',
-  phone: ''
-})
+/** Mirrors the server policy so users get instant feedback (the server remains authoritative). */
+const passwordValid = computed(
+  () => form.password.length >= 8 && new TextEncoder().encode(form.password).length <= 72 && /\p{L}/u.test(form.password) && /\p{N}/u.test(form.password),
+)
 
-const toggleMode = () => {
+function toggleMode() {
   isLogin.value = !isLogin.value
   error.value = ''
 }
 
-const handleSubmit = async () => {
+async function handleSubmit() {
   error.value = ''
+  if (!isLogin.value && !passwordValid.value) {
+    error.value = t('auth.passwordHint')
+    return
+  }
   loading.value = true
-
   try {
     if (isLogin.value) {
-      const response = await authApi.login({
-        email: form.email,
-        password: form.password
-      })
-      
-      localStorage.setItem('token', response.token)
-      localStorage.setItem('user', JSON.stringify(response.user))
-      
-      router.push('/dashboard')
+      await auth.login(form.email.trim(), form.password)
+      if (auth.user?.preferredLocale) setLocale(auth.user.preferredLocale)
+      toast.success(t('auth.signedIn', { name: auth.user?.name ?? '' }))
     } else {
-      const response = await authApi.register({
-        name: form.name,
-        email: form.email,
+      await auth.register({
+        name: form.name.trim(),
+        email: form.email.trim(),
         password: form.password,
-        phone: form.phone || undefined
+        phone: form.phone.trim() || undefined,
+        preferredLocale: locale.value,
       })
-      
-      localStorage.setItem('token', response.token)
-      localStorage.setItem('user', JSON.stringify(response.user))
-      
-      router.push('/dashboard')
+      toast.success(t('auth.registered', { name: auth.user?.name ?? '' }))
     }
-  } catch (err: any) {
-    error.value = err.response?.data?.reason || 'An error occurred. Please try again.'
+    form.password = ''
+    router.replace(safeRedirect(route.query.redirect))
+  } catch (err) {
+    error.value = getErrorMessage(err)
   } finally {
     loading.value = false
   }
 }
 </script>
 
+<template>
+  <div class="auth-page">
+    <div class="auth-card">
+      <header class="auth-header">
+        <AppLogo :size="44" />
+        <h1>{{ isLogin ? $t('auth.welcomeBack') : $t('auth.createAccount') }}</h1>
+        <p>{{ isLogin ? $t('auth.signInSubtitle') : $t('auth.registerSubtitle') }}</p>
+      </header>
+
+      <form class="form" novalidate @submit.prevent="handleSubmit">
+        <div v-if="error" class="alert alert-error" role="alert">{{ error }}</div>
+
+        <div v-if="!isLogin" class="field">
+          <label for="name">{{ $t('auth.name') }}</label>
+          <input id="name" v-model="form.name" class="input" type="text" autocomplete="name" required maxlength="100" />
+        </div>
+
+        <div class="field">
+          <label for="email">{{ $t('auth.email') }}</label>
+          <input id="email" v-model="form.email" class="input" type="email" autocomplete="email" required maxlength="254" />
+        </div>
+
+        <div class="field">
+          <label for="password">{{ $t('auth.password') }}</label>
+          <div class="password">
+            <input
+              id="password"
+              v-model="form.password"
+              class="input"
+              :type="showPassword ? 'text' : 'password'"
+              :autocomplete="isLogin ? 'current-password' : 'new-password'"
+              required
+              maxlength="72"
+              :aria-describedby="isLogin ? undefined : 'password-hint'"
+            />
+            <button type="button" class="icon-btn toggle" :aria-label="showPassword ? $t('auth.hidePassword') : $t('auth.showPassword')" @click="showPassword = !showPassword">
+              {{ showPassword ? '🙈' : '👁️' }}
+            </button>
+          </div>
+          <span v-if="!isLogin" id="password-hint" class="hint" :class="{ ok: passwordValid }">{{ $t('auth.passwordHint') }}</span>
+        </div>
+
+        <div v-if="!isLogin" class="field">
+          <label for="phone">{{ $t('auth.phone') }} <span class="text-muted">({{ $t('common.optional') }})</span></label>
+          <input id="phone" v-model="form.phone" class="input" type="tel" autocomplete="tel" maxlength="32" placeholder="+31 6 12345678" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block" :disabled="loading">
+          <span v-if="loading" class="spinner spinner-sm" aria-hidden="true" />
+          {{ isLogin ? $t('auth.signIn') : $t('auth.signUp') }}
+        </button>
+      </form>
+
+      <p class="auth-footer">
+        {{ isLogin ? $t('auth.noAccount') : $t('auth.haveAccount') }}
+        <button type="button" class="link" @click="toggleMode">{{ isLogin ? $t('auth.switchToRegister') : $t('auth.switchToLogin') }}</button>
+      </p>
+    </div>
+  </div>
+</template>
+
 <style scoped>
-.auth-container {
-  min-height: calc(100vh - 140px);
+.auth-page {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-xl);
-  background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-background) 100%);
+  min-height: calc(100vh - 64px);
+  padding: var(--space-xl) var(--space-md);
+  background: radial-gradient(ellipse at top, rgba(10, 132, 255, 0.15), transparent 60%);
 }
 
 .auth-card {
   width: 100%;
   max-width: 440px;
-  background: var(--color-background);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-2xl);
-  padding: var(--space-2xl);
-  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  padding: var(--space-xl);
+  box-shadow: 0 20px 60px var(--color-shadow);
 }
 
 .auth-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
   text-align: center;
-  margin-bottom: var(--space-xl);
+  margin-bottom: var(--space-lg);
 }
 
 .auth-header h1 {
   font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-bold);
-  margin-bottom: var(--space-xs);
-  color: var(--color-text);
 }
 
-.auth-header p {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+.password {
+  position: relative;
 }
 
-.auth-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
+.password .input {
+  padding-right: 3rem;
 }
 
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
+.toggle {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
-.form-group label {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text);
-}
-
-.form-group input {
-  padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  font-size: var(--font-size-base);
-  transition: all 0.2s;
-  background: var(--color-background);
-  color: var(--color-text);
-}
-
-.form-group input:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1);
-}
-
-.error-message {
-  padding: var(--space-md);
-  background: rgba(255, 59, 48, 0.1);
-  border: 1px solid var(--color-error);
-  border-radius: var(--radius-lg);
-  color: var(--color-error);
-  font-size: var(--font-size-sm);
-  text-align: center;
-}
-
-.btn-full {
-  width: 100%;
-  margin-top: var(--space-md);
+.hint.ok {
+  color: var(--color-success);
 }
 
 .auth-footer {
-  margin-top: var(--space-xl);
+  margin-top: var(--space-lg);
   text-align: center;
-  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
 }
 
-.link-button {
+.link {
   background: none;
   border: none;
   color: var(--color-primary);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
-  padding: 0;
-  margin-left: var(--space-xs);
 }
 
-.link-button:hover {
+.link:hover {
   text-decoration: underline;
 }
 </style>

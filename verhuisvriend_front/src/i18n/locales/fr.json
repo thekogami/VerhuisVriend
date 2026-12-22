@@ -2,169 +2,363 @@
   "nav": {
     "home": "Accueil",
     "neighborhoods": "Quartiers",
-    "companies": "Entreprises",
-    "planMove": "Planifier Déménagement",
-    "signIn": "Se Connecter",
-    "dashboard": "Tableau de Bord",
-    "logout": "Se Déconnecter"
+    "companies": "Déménageurs",
+    "planMove": "Planifier",
+    "signIn": "Se connecter",
+    "dashboard": "Tableau de bord",
+    "account": "Compte",
+    "logout": "Se déconnecter",
+    "toggleMenu": "Ouvrir/fermer le menu",
+    "language": "Langue",
+    "skipToContent": "Aller au contenu"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "tryAgain": "Réessayer",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "close": "Fermer",
+    "back": "Retour",
+    "create": "Créer",
+    "search": "Rechercher",
+    "optional": "facultatif",
+    "km": "km",
+    "perMonth": "/mois",
+    "notAvailable": "N/D",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pageOf": "Page {page} sur {total}",
+    "confirmDelete": "Êtes-vous sûr ? Cette action est irréversible.",
+    "results": "{count} résultat | {count} résultats"
+  },
+  "errors": {
+    "generic": "Une erreur s'est produite. Veuillez réessayer.",
+    "network": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+    "timeout": "La requête a expiré. Veuillez réessayer.",
+    "rateLimited": "Trop de requêtes. Patientez un instant puis réessayez.",
+    "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+    "loadFailed": "Impossible de charger ces données."
   },
   "home": {
     "hero": {
-      "title": "Déménager en toute simplicité.",
-      "subtitle": "Trouvez votre quartier parfait et votre entreprise de déménagement aux Pays-Bas"
+      "title": "Déménager, en toute simplicité.",
+      "subtitle": "Trouvez le quartier idéal, comparez les déménageurs et planifiez chaque étape de votre déménagement aux Pays-Bas.",
+      "explore": "Explorer les quartiers",
+      "plan": "Planifier mon déménagement"
     },
     "stats": {
-      "cities": "Meilleures Villes Étudiantes",
-      "companies": "Entreprises Vérifiées",
-      "from": "À partir de /mois"
+      "neighborhoods": "Quartiers",
+      "cities": "Villes étudiantes",
+      "companies": "Déménageurs"
     },
     "neighborhoods": {
-      "title": "Meilleurs Quartiers Étudiants",
-      "viewAll": "Voir Tous les Quartiers"
-    },
-    "companies": {
-      "title": "Entreprises de Déménagement Recommandées",
-      "viewAll": "Voir Toutes les Entreprises"
+      "title": "Meilleurs quartiers étudiants",
+      "subtitle": "Notés sur le loyer, la sécurité, les transports et la vie étudiante",
+      "viewAll": "Voir tous les quartiers"
     },
     "features": {
-      "title": "Tout Ce Dont Vous Avez Besoin",
+      "title": "Tout ce qu'il vous faut",
       "subtitle": "Une plateforme complète pour organiser votre déménagement",
       "maps": {
-        "title": "Cartes Interactives",
-        "description": "Explorez les quartiers avec des cartes détaillées montrant les universités, les transports et les commodités"
+        "title": "Cartes interactives",
+        "description": "Explorez les quartiers sur la carte et découvrez ce qu'il y a autour."
       },
       "companies": {
-        "title": "Entreprises Fiables",
-        "description": "Connectez-vous avec des entreprises de déménagement vérifiées et évaluées par des étudiants comme vous"
+        "title": "Entreprises notées",
+        "description": "Comparez des déménageurs notés par des étudiants comme vous."
       },
       "planning": {
-        "title": "Planification Intelligente",
-        "description": "Organisez les tâches, définissez les priorités et suivez l'avancement de votre déménagement sans effort"
+        "title": "Checklist intelligente",
+        "description": "Obtenez une checklist de déménagement néerlandaise avec échéances, du préavis à l'inscription à la gemeente."
       },
       "budget": {
-        "title": "Économique",
-        "description": "Filtrez les quartiers par prix de loyer et trouvez des options dans votre budget"
+        "title": "Petit budget",
+        "description": "Filtrez les quartiers par loyer et suivez votre budget de déménagement."
       },
       "multilingual": {
         "title": "Multilingue",
-        "description": "Disponible en plusieurs langues pour aider les étudiants internationaux"
+        "description": "Disponible en six langues pour les étudiants internationaux."
       },
-      "free": {
-        "title": "Gratuit Pour Toujours",
-        "description": "Toutes les fonctionnalités entièrement gratuites pour les étudiants déménageant aux Pays-Bas"
+      "secure": {
+        "title": "Privé et sécurisé",
+        "description": "Vos plans et notes ne sont visibles que par vous."
       }
     },
     "cta": {
-      "title": "Prêt à commencer votre voyage?",
-      "subtitle": "Rejoignez des milliers d'étudiants qui ont fait leur déménagement sans stress avec VerhuisVriend",
-      "button": "Planifier Mon Déménagement Maintenant"
+      "title": "Prêt à déménager ?",
+      "subtitle": "Créez un compte gratuit et obtenez une checklist personnalisée en quelques secondes.",
+      "button": "Commencer"
     }
   },
   "neighborhoods": {
-    "title": "Trouvez Votre Quartier Parfait",
-    "subtitle": "Explorez les zones adaptées aux étudiants aux Pays-Bas",
+    "title": "Trouvez votre quartier",
+    "subtitle": "Découvrez des quartiers adaptés aux étudiants partout aux Pays-Bas",
     "filters": {
+      "search": "Recherche",
+      "searchPlaceholder": "Nom ou ville",
       "city": "Ville",
-      "allCities": "Toutes les Villes",
-      "maxRent": "Loyer Max (€/mois)",
-      "clearFilters": "Effacer les Filtres"
+      "allCities": "Toutes les villes",
+      "maxRent": "Loyer max. (€)",
+      "minRating": "Note min.",
+      "any": "Toutes",
+      "sort": "Trier par",
+      "sortRating": "Mieux notés",
+      "sortRent": "Loyer le plus bas",
+      "sortName": "Nom",
+      "clear": "Effacer les filtres"
     },
-    "stats": {
-      "studentRating": "Évaluation Étudiante",
-      "averageRent": "/mois",
-      "distance": "km"
-    },
-    "empty": "Aucun quartier trouvé correspondant à vos critères"
+    "empty": "Aucun quartier ne correspond à vos filtres."
   },
   "neighborhoodDetail": {
     "back": "Retour",
     "location": "Emplacement",
-    "locationDetails": "Détails de l'Emplacement",
-    "housing": "Logement",
-    "studentRating": "Évaluation Étudiante",
-    "universityDistance": "Distance de l'Université",
-    "coordinates": "Coordonnées",
-    "averageRent": "Loyer Moyen",
-    "basedOnReviews": "Basé sur les avis d'étudiants",
-    "pricing": "Informations sur les Prix",
-    "priceRange": "Gamme de Prix",
-    "amenities": "Commodités à Proximité",
-    "loading": "Chargement du quartier...",
-    "backToList": "Retour aux Quartiers"
+    "about": "À propos",
+    "averageRent": "Loyer moyen",
+    "studentRating": "Note étudiante",
+    "safety": "Sécurité",
+    "transport": "Transports en commun",
+    "universityDistance": "Distance de l'université",
+    "amenities": "Équipements",
+    "tags": "Caractéristiques",
+    "nearby": "Quartiers à proximité",
+    "notFound": "Ce quartier n'existe pas (ou plus).",
+    "backToList": "Retour aux quartiers",
+    "planHere": "Planifier un déménagement ici",
+    "away": "à {distance} km"
   },
   "companies": {
-    "title": "Entreprises de Déménagement",
-    "subtitle": "Trouvez des services de déménagement fiables aux Pays-Bas",
-    "serviceArea": "Zone de Service",
+    "title": "Déménageurs",
+    "subtitle": "Comparez les entreprises et lisez les avis d'autres étudiants",
+    "filters": {
+      "search": "Recherche",
+      "searchPlaceholder": "Entreprise ou service",
+      "city": "Zone desservie",
+      "language": "Langue",
+      "any": "Toutes",
+      "sort": "Trier par",
+      "sortRating": "Mieux notés",
+      "sortPrice": "Prix le plus bas",
+      "sortName": "Nom"
+    },
+    "from": "À partir de {price}",
+    "reviews": "Aucun avis | {count} avis | {count} avis",
+    "serviceAreas": "Zones desservies",
+    "services": "Services",
+    "languages": "Langues",
+    "viewDetails": "Voir les détails",
+    "empty": "Aucune entreprise ne correspond à vos filtres.",
+    "demoNotice": "Données de démonstration : ces entreprises sont fictives."
+  },
+  "companyDetail": {
     "contact": "Contact",
-    "phone": "Téléphone",
-    "email": "E-mail",
-    "services": "Services Proposés",
-    "languages": "Langues Parlées",
-    "empty": "Aucune entreprise trouvée"
+    "website": "Site web",
+    "reviewsTitle": "Avis",
+    "noReviews": "Pas encore d'avis. Soyez le premier !",
+    "yourReview": "Votre avis",
+    "writeReview": "Écrire un avis",
+    "rating": "Note",
+    "comment": "Commentaire",
+    "commentPlaceholder": "Comment s'est passée votre expérience ?",
+    "submit": "Publier l'avis",
+    "update": "Mettre à jour l'avis",
+    "deleteReview": "Supprimer mon avis",
+    "signInToReview": "Connectez-vous pour écrire un avis.",
+    "reviewSaved": "Merci ! Votre avis a été enregistré.",
+    "reviewDeleted": "Votre avis a été supprimé.",
+    "notFound": "Cette entreprise n'existe pas (ou plus).",
+    "backToList": "Retour aux déménageurs",
+    "you": "vous"
   },
   "auth": {
-    "welcome": "Bon Retour",
-    "createAccount": "Créer un Compte",
+    "welcomeBack": "Bon retour",
+    "createAccount": "Créer un compte",
+    "signInSubtitle": "Connectez-vous pour continuer à planifier votre déménagement",
+    "registerSubtitle": "Rejoignez les étudiants qui trouvent leur logement idéal",
+    "name": "Nom complet",
     "email": "E-mail",
-    "password": "Mot de Passe",
-    "name": "Nom Complet",
-    "signIn": "Se Connecter",
-    "register": "S'Inscrire",
-    "noAccount": "Vous n'avez pas de compte?",
-    "hasAccount": "Vous avez déjà un compte?",
-    "signInLink": "Se connecter",
-    "registerLink": "Créez-en un"
+    "password": "Mot de passe",
+    "phone": "Téléphone",
+    "passwordHint": "Au moins 8 caractères, dont une lettre et un chiffre",
+    "signIn": "Se connecter",
+    "signUp": "Créer un compte",
+    "noAccount": "Pas encore de compte ?",
+    "haveAccount": "Vous avez déjà un compte ?",
+    "switchToRegister": "S'inscrire",
+    "switchToLogin": "Se connecter",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "signedIn": "Bon retour, {name} !",
+    "registered": "Votre compte a été créé. Bienvenue, {name} !",
+    "signedOut": "Vous avez été déconnecté."
   },
   "dashboard": {
-    "welcome": "Bon retour",
+    "welcome": "Bon retour, {name} !",
+    "subtitle": "Voici un aperçu de votre déménagement.",
     "stats": {
-      "totalNotes": "Total des Notes",
-      "activeTasks": "Tâches Actives",
-      "upcomingReminders": "Rappels à Venir"
+      "moves": "Déménagements actifs",
+      "tasks": "Tâches terminées",
+      "overdue": "En retard",
+      "notes": "Notes"
     },
-    "notes": {
-      "title": "Vos Notes",
-      "add": "Ajouter une Note",
-      "edit": "Modifier la Note",
-      "save": "Enregistrer la Note",
-      "cancel": "Annuler",
-      "noteTitle": "Titre de la Note",
-      "content": "Contenu",
-      "category": "Catégorie",
-      "categories": {
-        "general": "Général",
-        "task": "Tâche",
-        "reminder": "Rappel",
-        "checklist": "Liste de Contrôle"
-      }
+    "nextMove": "Prochain déménagement",
+    "noMove": "Vous n'avez pas encore planifié de déménagement.",
+    "startPlanning": "Commencer à planifier",
+    "openMove": "Ouvrir le plan",
+    "daysLeft": "Aujourd'hui | Demain | Dans {count} jours",
+    "daysAgo": "Il y a {count} jour | Il y a {count} jours",
+    "upcoming": "Tâches à venir",
+    "noUpcoming": "Aucune tâche ouverte avec échéance. 🎉",
+    "notes": "Notes",
+    "newNote": "Nouvelle note",
+    "noNotes": "Pas encore de notes. Créez la première !",
+    "searchNotes": "Rechercher des notes"
+  },
+  "notes": {
+    "newTitle": "Nouvelle note",
+    "editTitle": "Modifier la note",
+    "title": "Titre",
+    "content": "Contenu",
+    "category": "Catégorie",
+    "move": "Déménagement lié",
+    "noMove": "Aucun",
+    "pinned": "Épingler en haut",
+    "pin": "Épingler",
+    "unpin": "Désépingler",
+    "saved": "Note enregistrée.",
+    "deleted": "Note supprimée.",
+    "categories": {
+      "general": "Général",
+      "task": "Tâche",
+      "reminder": "Rappel",
+      "checklist": "Checklist"
     }
   },
-  "common": {
-    "loading": "Chargement...",
-    "tryAgain": "Réessayer",
-    "search": "Rechercher",
-    "filter": "Filtrer",
-    "sort": "Trier",
-    "perMonth": "par mois",
-    "month": "/mois",
-    "monthShort": "/mois",
-    "km": "km"
+  "plan": {
+    "title": "Planifiez votre déménagement",
+    "subtitle": "Créez un déménagement et obtenez une checklist personnalisée avec échéances.",
+    "guestTitle": "Votre planificateur de déménagement",
+    "guestText": "Connectez-vous pour créer des déménagements, suivre des tâches avec échéances et garder des notes, au même endroit.",
+    "guestCta": "Se connecter pour commencer",
+    "features": {
+      "checklist": "Checklist de déménagement néerlandaise générée pour vous",
+      "deadlines": "Échéances calculées à partir de votre date de déménagement",
+      "progress": "Suivez la progression et le budget",
+      "notes": "Gardez des notes par déménagement"
+    },
+    "myMoves": "Mes déménagements",
+    "newMove": "Nouveau déménagement",
+    "noMoves": "Aucun déménagement pour l'instant. Créez votre premier plan !",
+    "form": {
+      "title": "Titre",
+      "titlePlaceholder": "ex. Déménagement à Utrecht",
+      "moveDate": "Date du déménagement",
+      "from": "De",
+      "fromPlaceholder": "Ville ou adresse actuelle",
+      "to": "Vers",
+      "toPlaceholder": "Nouvelle ville ou adresse",
+      "budget": "Budget (€)",
+      "status": "Statut",
+      "company": "Déménageur",
+      "neighborhood": "Quartier",
+      "none": "Pas encore décidé",
+      "generateChecklist": "Générer la checklist recommandée",
+      "create": "Créer le plan",
+      "created": "Votre plan de déménagement est prêt !"
+    },
+    "status": {
+      "planning": "En préparation",
+      "in_progress": "En cours",
+      "completed": "Terminé",
+      "cancelled": "Annulé"
+    },
+    "tasksDone": "{done} tâches sur {total} terminées"
+  },
+  "move": {
+    "notFound": "Ce déménagement n'existe pas ou ne vous appartient pas.",
+    "backToPlans": "Retour à mes déménagements",
+    "editMove": "Modifier le déménagement",
+    "deleteMove": "Supprimer le déménagement",
+    "deleteConfirm": "Supprimer ce déménagement avec toutes ses tâches et notes ?",
+    "deleted": "Déménagement supprimé.",
+    "updated": "Déménagement mis à jour.",
+    "progress": "Progression",
+    "budget": "Budget",
+    "company": "Entreprise",
+    "neighborhood": "Quartier",
+    "checklist": "Checklist",
+    "addTask": "Ajouter une tâche",
+    "noTasks": "Pas encore de tâches.",
+    "filterAll": "Toutes",
+    "filterOpen": "Ouvertes",
+    "filterDone": "Terminées",
+    "overdue": "En retard",
+    "due": "Échéance {date}",
+    "notes": "Notes de ce déménagement",
+    "task": {
+      "newTitle": "Nouvelle tâche",
+      "editTitle": "Modifier la tâche",
+      "title": "Titre",
+      "description": "Description",
+      "category": "Catégorie",
+      "priority": "Priorité",
+      "dueDate": "Échéance",
+      "saved": "Tâche enregistrée.",
+      "deleted": "Tâche supprimée.",
+      "markDone": "Marquer comme terminée",
+      "markOpen": "Marquer comme ouverte"
+    },
+    "priorities": {
+      "low": "Basse",
+      "medium": "Moyenne",
+      "high": "Haute"
+    },
+    "categories": {
+      "administration": "Démarches",
+      "housing": "Logement",
+      "packing": "Cartons",
+      "utilities": "Énergie et internet",
+      "transport": "Transport",
+      "finance": "Finances",
+      "other": "Autre"
+    }
+  },
+  "account": {
+    "title": "Paramètres du compte",
+    "profile": "Profil",
+    "profileSaved": "Profil mis à jour.",
+    "preferredLanguage": "Langue préférée",
+    "security": "Sécurité",
+    "currentPassword": "Mot de passe actuel",
+    "newPassword": "Nouveau mot de passe",
+    "changePassword": "Changer le mot de passe",
+    "passwordChanged": "Mot de passe modifié. Les autres appareils ont été déconnectés.",
+    "sessions": "Sessions",
+    "sessionsText": "Connecté sur un appareil partagé ou perdu ? Déconnectez toutes les sessions.",
+    "logoutAll": "Se déconnecter partout",
+    "dangerZone": "Zone de danger",
+    "deleteText": "Supprimez définitivement votre compte, vos déménagements, tâches, notes et avis.",
+    "deleteAccount": "Supprimer le compte",
+    "deleteConfirmLabel": "Saisissez votre mot de passe pour confirmer",
+    "accountDeleted": "Votre compte a été supprimé.",
+    "memberSince": "Membre depuis le {date}"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "text": "La page que vous cherchez n'existe pas ou a été déplacée.",
+    "home": "Retour à l'accueil"
   },
   "footer": {
-    "tagline": "Déménager en toute simplicité.",
-    "product": "PRODUIT",
-    "resources": "RESSOURCES",
-    "company": "ENTREPRISE",
+    "tagline": "Déménager en toute simplicité pour les étudiants aux Pays-Bas.",
+    "product": "Produit",
+    "resources": "Ressources",
     "neighborhoods": "Quartiers",
-    "companies": "Entreprises",
-    "planMove": "Planifier Déménagement",
+    "companies": "Déménageurs",
+    "planMove": "Planifier",
     "github": "GitHub",
-    "documentation": "Documentation",
-    "api": "API",
-    "about": "À Propos",
-    "contact": "Contact",
-    "privacy": "Confidentialité",
-    "copyright": "Fait avec ❤️ pour les étudiants aux Pays-Bas."
+    "apiDocs": "Documentation de l'API",
+    "copyright": "Conçu avec Swift, Vapor et Vue."
   }
 }

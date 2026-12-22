@@ -1,2 +1,9 @@
 .build/
 .swiftpm/
+.git/
+.github/
+.env
+.env.*
+verhuisvriend_front/
+docs/
+*.md

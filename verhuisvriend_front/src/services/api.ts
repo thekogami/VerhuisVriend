@@ -1,45 +1,44 @@
-import axios from 'axios'
+import { http } from './http'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'
+// ---------- Shared ----------
 
-const api = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json'
-  }
-})
+export interface Page<T> {
+  items: T[]
+  metadata: { page: number; per: number; total: number; pageCount: number }
+}
 
-// Request interceptor
-api.interceptors.request.use(
-  (config) => {
-    // Add auth token if available
-    const token = localStorage.getItem('token')
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
-    return config
-  },
-  (error) => {
-    return Promise.reject(error)
-  }
-)
+// ---------- Users & auth ----------
 
-// Response interceptor
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      // Handle unauthorized
-      localStorage.removeItem('token')
-      window.location.href = '/login'
-    }
-    return Promise.reject(error)
-  }
-)
+export type Role = 'user' | 'admin'
 
-// Neighborhood types
+export interface User {
+  id: string
+  name: string
+  email: string
+  role: Role
+  phone?: string
+  preferredLocale?: string
+  createdAt?: string
+}
+
+export interface AuthResponse {
+  user: User
+  token: string
+  expiresAt: string
+}
+
+export interface RegisterPayload {
+  name: string
+  email: string
+  password: string
+  phone?: string
+  preferredLocale?: string
+}
+
+// ---------- Catalogue ----------
+
 export interface Neighborhood {
-  id?: string
+  id: string
   name: string
   city: string
   description?: string
@@ -50,144 +49,215 @@ export interface Neighborhood {
   universityDistance?: number
   transportScore?: number
   safetyRating?: number
-  amenities?: string[]
-  tags?: string[]
-  createdAt?: string
-  updatedAt?: string
+  amenities: string[]
+  tags: string[]
+  distanceKm?: number
 }
 
-// Company types
+export interface NeighborhoodQuery {
+  q?: string
+  city?: string
+  maxRent?: number
+  minRating?: number
+  sort?: 'rating' | 'rent' | 'name'
+  page?: number
+  per?: number
+}
+
 export interface Company {
-  id?: string
+  id: string
   name: string
+  description?: string
   email?: string
   phone?: string
+  website?: string
   address?: string
-  serviceArea?: string
-  servicesOffered?: string
-  languagesSpoken?: string
-  rating?: number
+  serviceAreas: string[]
+  servicesOffered: string[]
+  languagesSpoken: string[]
+  startingPrice?: number
+  averageRating?: number
+  reviewCount: number
+}
+
+export interface CompanyQuery {
+  q?: string
+  city?: string
+  language?: string
+  sort?: 'rating' | 'price' | 'name'
+}
+
+export interface Review {
+  id: string
+  rating: number
+  comment?: string
+  authorName: string
+  isMine: boolean
   createdAt?: string
   updatedAt?: string
 }
 
-// Move types
+// ---------- Planner ----------
+
+export type MoveStatus = 'planning' | 'in_progress' | 'completed' | 'cancelled'
+export type TaskPriority = 'low' | 'medium' | 'high'
+export type TaskCategory = 'administration' | 'housing' | 'packing' | 'utilities' | 'transport' | 'finance' | 'other'
+export type NoteCategory = 'general' | 'task' | 'reminder' | 'checklist'
+
+export const MOVE_STATUSES: MoveStatus[] = ['planning', 'in_progress', 'completed', 'cancelled']
+export const TASK_PRIORITIES: TaskPriority[] = ['low', 'medium', 'high']
+export const TASK_CATEGORIES: TaskCategory[] = ['administration', 'housing', 'packing', 'utilities', 'transport', 'finance', 'other']
+export const NOTE_CATEGORIES: NoteCategory[] = ['general', 'task', 'reminder', 'checklist']
+
 export interface Move {
-  id?: string
+  id: string
+  title: string
   moveDate: string
   fromLocation: string
   toLocation: string
-  userId: string
-  status?: string
+  status: MoveStatus
+  budget?: number
+  companyID?: string
+  neighborhoodID?: string
+  taskCount: number
+  completedTaskCount: number
+  progress: number
   createdAt?: string
   updatedAt?: string
 }
 
-// Task types
-export interface Task {
-  id?: string
+export interface MoveInput {
+  title: string
+  moveDate: string
+  fromLocation: string
+  toLocation: string
+  status?: MoveStatus
+  budget?: number | null
+  companyID?: string | null
+  neighborhoodID?: string | null
+  generateChecklist?: boolean
+}
+
+export interface MoveTask {
+  id: string
+  moveID: string
   title: string
   description?: string
-  isCompleted: boolean
+  category: TaskCategory
+  priority: TaskPriority
   dueDate?: string
-  priority?: string
-  userId: string
-  createdAt?: string
-  updatedAt?: string
+  isCompleted: boolean
+  completedAt?: string
 }
 
-// Note types
+export interface TaskInput {
+  title: string
+  description?: string | null
+  category?: TaskCategory
+  priority?: TaskPriority
+  dueDate?: string | null
+  isCompleted?: boolean
+}
+
+export interface MoveDetail {
+  move: Move
+  tasks: MoveTask[]
+  company?: Company
+  neighborhood?: Neighborhood
+}
+
 export interface Note {
-  id?: string
+  id: string
+  moveID?: string
   title: string
   content: string
-  category: string
-  userId?: string
-  moveId?: string
+  category: NoteCategory
+  isPinned: boolean
   createdAt?: string
   updatedAt?: string
 }
 
-// User types
-export interface User {
-  id?: string
-  name: string
-  email: string
-  avatar?: string
-  phone?: string
-  createdAt?: string
+export interface NoteInput {
+  title: string
+  content: string
+  category?: NoteCategory
+  isPinned?: boolean
+  moveID?: string | null
 }
 
-export interface AuthResponse {
-  user: User
-  token: string
+export interface Dashboard {
+  moveCount: number
+  activeMoveCount: number
+  taskCount: number
+  completedTaskCount: number
+  overdueTaskCount: number
+  noteCount: number
+  nextMove?: Move
+  upcomingTasks: { task: MoveTask; moveTitle: string }[]
 }
 
-// Neighborhood API
-export const neighborhoodApi = {
-  getAll: () => api.get<Neighborhood[]>('/neighborhoods').then(res => res.data),
-  getById: (id: string) => api.get<Neighborhood>(`/neighborhoods/${id}`).then(res => res.data),
-  getTopRated: (limit?: number) =>
-    api.get<Neighborhood[]>('/neighborhoods/top-rated', { params: { limit } }).then(res => res.data),
-  getByCity: (city: string) => api.get<Neighborhood[]>(`/neighborhoods/by-city/${city}`).then(res => res.data),
-  getNearby: (lat: number, lon: number, radius?: number) =>
-    api.get<Neighborhood[]>('/neighborhoods/nearby', { params: { lat, lon, radius } }).then(res => res.data),
-  getAffordable: (maxRent: number) =>
-    api.get<Neighborhood[]>('/neighborhoods/affordable', { params: { maxRent } }).then(res => res.data),
-  create: (data: Neighborhood) => api.post<Neighborhood>('/neighborhoods', data).then(res => res.data),
-  update: (id: string, data: Neighborhood) => api.put<Neighborhood>(`/neighborhoods/${id}`, data).then(res => res.data),
-  delete: (id: string) => api.delete(`/neighborhoods/${id}`).then(res => res.data)
-}
+// ---------- Endpoints ----------
 
-// Company API
-export const companyApi = {
-  getAll: () => api.get<Company[]>('/companies').then(res => res.data),
-  getById: (id: string) => api.get<Company>(`/companies/${id}`).then(res => res.data),
-  getTopRated: (limit?: number) =>
-    api.get<Company[]>('/companies/top-rated', { params: { limit } }).then(res => res.data),
-  getByArea: (area: string) => api.get<Company[]>(`/companies/by-area/${area}`).then(res => res.data),
-  create: (data: Company) => api.post<Company>('/companies', data).then(res => res.data),
-  update: (id: string, data: Company) => api.put<Company>(`/companies/${id}`, data).then(res => res.data),
-  delete: (id: string) => api.delete(`/companies/${id}`).then(res => res.data)
-}
+const id = (value: string) => encodeURIComponent(value)
 
-// Move API
-export const moveApi = {
-  getAll: () => api.get<Move[]>('/moves').then(res => res.data),
-  getById: (id: string) => api.get<Move>(`/moves/${id}`).then(res => res.data),
-  create: (data: Move) => api.post<Move>('/moves', data).then(res => res.data),
-  update: (id: string, data: Move) => api.put<Move>(`/moves/${id}`, data).then(res => res.data),
-  delete: (id: string) => api.delete(`/moves/${id}`).then(res => res.data)
-}
-
-// Task API
-export const taskApi = {
-  getAll: () => api.get<Task[]>('/tasks').then(res => res.data),
-  getById: (id: string) => api.get<Task>(`/tasks/${id}`).then(res => res.data),
-  create: (data: Task) => api.post<Task>('/tasks', data).then(res => res.data),
-  update: (id: string, data: Task) => api.put<Task>(`/tasks/${id}`, data).then(res => res.data),
-  delete: (id: string) => api.delete(`/tasks/${id}`).then(res => res.data)
-}
-
-// Note API
-export const noteApi = {
-  getAll: () => api.get<Note[]>('/notes').then(res => res.data),
-  getById: (id: string) => api.get<Note>(`/notes/${id}`).then(res => res.data),
-  getByMove: (moveId: string) => api.get<Note[]>(`/notes/move/${moveId}`).then(res => res.data),
-  getByCategory: (category: string) => api.get<Note[]>(`/notes/category/${category}`).then(res => res.data),
-  create: (data: Partial<Note>) => api.post<Note>('/notes', data).then(res => res.data),
-  update: (id: string, data: Partial<Note>) => api.put<Note>(`/notes/${id}`, data).then(res => res.data),
-  delete: (id: string) => api.delete(`/notes/${id}`).then(res => res.data)
-}
-
-// Auth API
 export const authApi = {
-  register: (data: { name: string; email: string; password: string; phone?: string }) =>
-    api.post<AuthResponse>('/auth/register', data).then(res => res.data),
-  login: (data: { email: string; password: string }) =>
-    api.post<AuthResponse>('/auth/login', data).then(res => res.data),
-  logout: () => api.post('/auth/logout').then(res => res.data),
-  getCurrentUser: () => api.get<User>('/auth/me').then(res => res.data)
+  register: (data: RegisterPayload) => http.post<AuthResponse>('/auth/register', data).then((r) => r.data),
+  login: (data: { email: string; password: string }) => http.post<AuthResponse>('/auth/login', data).then((r) => r.data),
+  logout: () => http.post('/auth/logout'),
+  logoutAll: () => http.post('/auth/logout-all'),
 }
 
-export default api
+export const accountApi = {
+  me: () => http.get<User>('/users/me').then((r) => r.data),
+  update: (data: { name?: string; phone?: string; preferredLocale?: string }) =>
+    http.patch<User>('/users/me', data).then((r) => r.data),
+  changePassword: (data: { currentPassword: string; newPassword: string }) => http.put('/users/me/password', data),
+  deleteAccount: (password: string) => http.delete('/users/me', { data: { password } }),
+}
+
+export const neighborhoodApi = {
+  list: (params: NeighborhoodQuery = {}) => http.get<Page<Neighborhood>>('/neighborhoods', { params }).then((r) => r.data),
+  cities: () => http.get<string[]>('/neighborhoods/cities').then((r) => r.data),
+  topRated: (limit = 6) => http.get<Neighborhood[]>('/neighborhoods/top-rated', { params: { limit } }).then((r) => r.data),
+  nearby: (lat: number, lon: number, radius = 5, excludeID?: string) =>
+    http.get<Neighborhood[]>('/neighborhoods/nearby', { params: { lat, lon, radius, excludeID } }).then((r) => r.data),
+  get: (neighborhoodID: string) => http.get<Neighborhood>(`/neighborhoods/${id(neighborhoodID)}`).then((r) => r.data),
+}
+
+export const companyApi = {
+  list: (params: CompanyQuery = {}) => http.get<Company[]>('/companies', { params }).then((r) => r.data),
+  get: (companyID: string) => http.get<Company>(`/companies/${id(companyID)}`).then((r) => r.data),
+  reviews: (companyID: string, page = 1) =>
+    http.get<Page<Review>>(`/companies/${id(companyID)}/reviews`, { params: { page } }).then((r) => r.data),
+  saveMyReview: (companyID: string, data: { rating: number; comment?: string }) =>
+    http.put<Review>(`/companies/${id(companyID)}/reviews/mine`, data).then((r) => r.data),
+  deleteMyReview: (companyID: string) => http.delete(`/companies/${id(companyID)}/reviews/mine`),
+}
+
+export const moveApi = {
+  list: () => http.get<Move[]>('/moves').then((r) => r.data),
+  get: (moveID: string) => http.get<MoveDetail>(`/moves/${id(moveID)}`).then((r) => r.data),
+  create: (data: MoveInput) => http.post<MoveDetail>('/moves', data).then((r) => r.data),
+  update: (moveID: string, data: MoveInput) => http.put<Move>(`/moves/${id(moveID)}`, data).then((r) => r.data),
+  remove: (moveID: string) => http.delete(`/moves/${id(moveID)}`),
+
+  createTask: (moveID: string, data: TaskInput) =>
+    http.post<MoveTask>(`/moves/${id(moveID)}/tasks`, data).then((r) => r.data),
+  updateTask: (moveID: string, taskID: string, data: TaskInput) =>
+    http.put<MoveTask>(`/moves/${id(moveID)}/tasks/${id(taskID)}`, data).then((r) => r.data),
+  setTaskCompletion: (moveID: string, taskID: string, isCompleted: boolean) =>
+    http.patch<MoveTask>(`/moves/${id(moveID)}/tasks/${id(taskID)}/completion`, { isCompleted }).then((r) => r.data),
+  removeTask: (moveID: string, taskID: string) => http.delete(`/moves/${id(moveID)}/tasks/${id(taskID)}`),
+}
+
+export const noteApi = {
+  list: (params: { category?: NoteCategory; moveID?: string; q?: string } = {}) =>
+    http.get<Note[]>('/notes', { params }).then((r) => r.data),
+  create: (data: NoteInput) => http.post<Note>('/notes', data).then((r) => r.data),
+  update: (noteID: string, data: NoteInput) => http.put<Note>(`/notes/${id(noteID)}`, data).then((r) => r.data),
+  remove: (noteID: string) => http.delete(`/notes/${id(noteID)}`),
+}
+
+export const dashboardApi = {
+  get: () => http.get<Dashboard>('/dashboard').then((r) => r.data),
+}

@@ -1,36 +1,33 @@
 import Fluent
 import Vapor
 
+struct APIInfo: Content {
+    let name: String
+    let version: String
+    let basePath: String
+}
+
 func routes(_ app: Application) throws {
-    // Rota padrão
-    app.get { req async in
-        "It works!"
+    let config = app.appConfig
+    let apiLimiter = RateLimiter(limit: config.apiRateLimit, window: config.apiRateLimitWindow)
+    let authLimiter = RateLimiter(limit: config.authRateLimit, window: config.authRateLimitWindow)
+
+    app.get { _ in
+        APIInfo(name: "VerhuisVriend API", version: "v1", basePath: "/api/v1")
     }
 
-    // Rota de exemplo
-    app.get("hello") { req async -> String in
-        "Hello, world!"
-    }
+    // Un-throttled probe for orchestrators: GET /health
+    try app.register(collection: HealthController())
 
-    // Registrando os controladores
-    let authController = AuthController()
-    try app.register(collection: authController)
-    
-    let userController = UserController()
-    try app.register(collection: userController)
+    // Versioned, rate-limited public API: /api/v1/...
+    let api = app.grouped("api", "v1")
+        .grouped(RateLimitMiddleware(limiter: apiLimiter, scope: "api"))
 
-    let taskController = TaskController()
-    try app.register(collection: taskController)
-
-    let moveController = MoveController()
-    try app.register(collection: moveController)
-
-    let companyController = CompanyController()
-    try app.register(collection: companyController)
-
-    let neighborhoodController = NeighborhoodController()
-    try app.register(collection: neighborhoodController)
-    
-    let noteController = NoteController()
-    try app.register(collection: noteController)
+    try api.register(collection: HealthController())
+    try api.register(collection: AuthController(authRateLimiter: authLimiter))
+    try api.register(collection: NeighborhoodController())
+    try api.register(collection: CompanyController())
+    try api.register(collection: MoveController())
+    try api.register(collection: NoteController())
+    try api.register(collection: AdminController())
 }

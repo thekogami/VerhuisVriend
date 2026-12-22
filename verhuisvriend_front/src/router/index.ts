@@ -1,66 +1,104 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
+import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
+import HomeView from '@/views/HomeView.vue'
+import { useAuthStore } from '@/stores/auth'
+import i18n from '@/i18n'
+import { safeRedirect } from '@/utils/redirect'
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    requiresAuth?: boolean
+    guestOnly?: boolean
+    /** i18n key for the document title. */
+    title?: string
+  }
+}
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    {
-      path: '/',
-      name: 'home',
-      component: HomeView
-    },
+    { path: '/', name: 'home', component: HomeView, meta: { title: 'nav.home' } },
     {
       path: '/neighborhoods',
       name: 'neighborhoods',
-      component: () => import('../views/NeighborhoodsView.vue')
+      component: () => import('@/views/NeighborhoodsView.vue'),
+      meta: { title: 'nav.neighborhoods' },
     },
     {
       path: '/neighborhoods/:id',
       name: 'neighborhood-detail',
-      component: () => import('../views/NeighborhoodDetailView.vue')
+      component: () => import('@/views/NeighborhoodDetailView.vue'),
+      props: true,
+      meta: { title: 'nav.neighborhoods' },
     },
     {
       path: '/companies',
       name: 'companies',
-      component: () => import('../views/CompaniesView.vue')
+      component: () => import('@/views/CompaniesView.vue'),
+      meta: { title: 'nav.companies' },
     },
     {
-      path: '/plan',
-      name: 'plan',
-      component: () => import('../views/PlanView.vue')
+      path: '/companies/:id',
+      name: 'company-detail',
+      component: () => import('@/views/CompanyDetailView.vue'),
+      props: true,
+      meta: { title: 'nav.companies' },
+    },
+    { path: '/plan', name: 'plan', component: () => import('@/views/PlanView.vue'), meta: { title: 'nav.planMove' } },
+    {
+      path: '/moves/:id',
+      name: 'move-detail',
+      component: () => import('@/views/MoveDetailView.vue'),
+      props: true,
+      meta: { requiresAuth: true, title: 'nav.planMove' },
     },
     {
       path: '/auth',
       name: 'auth',
-      component: () => import('../views/AuthView.vue')
+      component: () => import('@/views/AuthView.vue'),
+      meta: { guestOnly: true, title: 'nav.signIn' },
     },
     {
       path: '/dashboard',
       name: 'dashboard',
-      component: () => import('../views/DashboardView.vue'),
-      meta: { requiresAuth: true }
-    }
+      component: () => import('@/views/DashboardView.vue'),
+      meta: { requiresAuth: true, title: 'nav.dashboard' },
+    },
+    {
+      path: '/account',
+      name: 'account',
+      component: () => import('@/views/AccountView.vue'),
+      meta: { requiresAuth: true, title: 'nav.account' },
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('@/views/NotFoundView.vue'),
+      meta: { title: 'notFound.title' },
+    },
   ],
-  scrollBehavior(to, from, savedPosition) {
-    if (savedPosition) {
-      return savedPosition
-    } else {
-      return { top: 0 }
-    }
+  scrollBehavior(to, _from, savedPosition) {
+    if (savedPosition) return savedPosition
+    if (to.hash) return { el: to.hash, behavior: 'smooth' }
+    return { top: 0 }
   },
 })
 
-// Navigation guard for protected routes
-router.beforeEach((to, from, next) => {
-  const token = localStorage.getItem('token')
-  
-  if (to.meta.requiresAuth && !token) {
-    next('/auth')
-  } else if (to.path === '/auth' && token) {
-    next('/dashboard')
-  } else {
-    next()
+/** Only same-app, path-only redirects are honoured (prevents open redirects via `?redirect=`). */
+
+router.beforeEach((to: RouteLocationNormalized) => {
+  const auth = useAuthStore()
+  if (to.meta.requiresAuth && !auth.isAuthenticated) {
+    return { name: 'auth', query: { redirect: to.fullPath } }
   }
+  if (to.meta.guestOnly && auth.isAuthenticated) {
+    return safeRedirect(to.query.redirect)
+  }
+  return true
+})
+
+router.afterEach((to) => {
+  const title = to.meta.title ? i18n.global.t(to.meta.title) : ''
+  document.title = title ? `${title} · VerhuisVriend` : 'VerhuisVriend'
 })
 
 export default router
